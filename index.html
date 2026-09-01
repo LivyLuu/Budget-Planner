@@ -768,4 +768,1830 @@
     justify-content:space-between;
     margin-bottom:8px;
   }
-  .cat
+  .category-name{
+    font-weight:800;
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .category-dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;}
+  .category-amounts{
+    font-size:13px;
+    color:var(--ink-soft);
+    font-weight:700;
+    text-align:right;
+  }
+  .category-amounts b{color:var(--ink);}
+  .progress-track{
+    height:9px;
+    border-radius:999px;
+    background:var(--line);
+    overflow:hidden;
+    margin-bottom:8px;
+  }
+  .progress-fill{
+    height:100%;
+    border-radius:999px;
+    transition:width .3s ease;
+  }
+  .category-actions{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .pill-btn{
+    border:none;
+    border-radius:999px;
+    padding:6px 12px;
+    font-size:12px;
+    font-weight:800;
+    cursor:pointer;
+    font-family:'Nunito',sans-serif;
+  }
+  .pill-btn.primary{background:var(--accent-strong); color:#fff;}
+  .pill-btn.ghost{background:var(--line); color:var(--ink);}
+  .pill-btn.danger{background:var(--coral); color:#fff;}
+  .icon-btn{
+    background:transparent;border:none;cursor:pointer;color:var(--ink-soft);font-size:14px;
+  }
+  .expense-list{margin-top:8px; border-top:1px dashed var(--line); padding-top:8px;}
+  .expense-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    padding:3px 0;
+    color:var(--ink-soft);
+  }
+  .expense-row b{color:var(--ink); font-weight:700;}
+  .expense-row .x{cursor:pointer; color:var(--coral-deep); font-weight:800; margin-left:8px;}
+
+  .mini-form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px dashed var(--line);
+  }
+  .mini-form input, .mini-form select{
+    font-family:'Nunito',sans-serif;
+    border:2px solid var(--line);
+    border-radius:10px;
+    padding:7px 9px;
+    font-size:13px;
+    background:var(--input-bg);
+    color:var(--ink);
+    flex:1 1 auto;
+    min-width:80px;
+  }
+  .mini-form input:focus, .mini-form select:focus{outline:none; border-color:var(--lavender-deep);}
+
+  .add-card{
+    background:var(--cream-2);
+    border:2px dashed var(--line);
+    border-radius:var(--radius-md);
+    padding:14px 16px;
+    text-align:center;
+    color:var(--ink-soft);
+    font-weight:800;
+    cursor:pointer;
+    margin-bottom:12px;
+  }
+  .add-card:hover{border-color:var(--lavender-deep); color:var(--ink);}
+
+  .empty{
+    text-align:center;
+    padding:30px 10px;
+    color:var(--ink-soft);
+    font-weight:700;
+  }
+  .empty .big{font-size:32px; display:block; margin-bottom:6px;}
+
+  /* generic list item (paydays/subs/bills) */
+  .list-card{
+    background:var(--cream-2);
+    border-radius:var(--radius-md);
+    padding:12px 16px;
+    margin-bottom:10px;
+    box-shadow:var(--shadow-sm);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .list-card .info{display:flex; flex-direction:column; gap:2px;}
+  .list-card .info .name{font-weight:800; font-size:14.5px;}
+  .list-card .info .meta{font-size:12px; color:var(--ink-soft); font-weight:700;}
+  .list-card .amt{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    white-space:nowrap;
+  }
+  .list-card .right{display:flex; align-items:center; gap:10px;}
+  .badge{
+    font-size:10px;
+    font-weight:800;
+    padding:3px 8px;
+    border-radius:999px;
+    background:var(--lavender);
+    color:var(--ink);
+    text-transform:uppercase;
+  }
+  .checkbox{
+    width:22px;height:22px;
+    border-radius:7px;
+    border:2px solid var(--lavender-deep);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:13px;
+    background:var(--input-bg);
+    flex:0 0 auto;
+  }
+  .checkbox.checked{background:var(--mint-deep); border-color:var(--mint-deep); color:#fff;}
+
+  .totals-strip{
+    background:var(--cream-2);
+    border-radius:var(--radius-md);
+    padding:12px 16px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow-sm);
+    display:flex;
+    justify-content:space-between;
+    font-weight:800;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .totals-strip b{color:var(--ink); font-family:'Baloo 2', sans-serif; font-size:16px;}
+
+  .swatch-row{display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;}
+  .swatch{
+    width:24px;height:24px;border-radius:50%;cursor:pointer;
+    border:2px solid transparent;
+  }
+  .swatch.selected{border-color:var(--accent-strong);}
+  .emoji-row{display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;}
+  .emoji-opt{
+    width:32px;height:32px;border-radius:10px;background:var(--line);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer; font-size:16px; border:2px solid transparent;
+  }
+  .emoji-opt.selected{border-color:var(--accent-strong); background:var(--lavender);}
+
+  .toast{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--accent-strong);
+    color:#fff;
+    padding:10px 20px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:13px;
+    box-shadow:var(--shadow);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:50;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(75,59,79,0.35);
+    display:none; align-items:flex-end; justify-content:center;
+    z-index:40;
+  }
+  .modal-backdrop.show{display:flex;}
+  .modal-sheet{
+    background:var(--cream-2);
+    width:100%;
+    max-width:720px;
+    border-radius:24px 24px 0 0;
+    padding:20px 18px 26px;
+    box-shadow:0 -8px 30px rgba(0,0,0,0.15);
+  }
+  .modal-sheet h3{
+    font-family:'Baloo 2', sans-serif;
+    margin:0 0 12px;
+    font-size:18px;
+  }
+  .modal-row{margin-bottom:12px;}
+  .modal-row label{
+    display:block;
+    font-size:11.5px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .modal-row input, .modal-row select{
+    width:100%;
+    padding:10px 12px;
+    border-radius:12px;
+    border:2px solid var(--line);
+    font-family:'Nunito',sans-serif;
+    font-size:14px;
+    background:var(--input-bg);
+    color:var(--ink);
+  }
+  .modal-row input:focus, .modal-row select:focus{outline:none; border-color:var(--lavender-deep);}
+  .modal-actions{display:flex; gap:10px; margin-top:16px;}
+  .modal-actions button{flex:1; padding:12px; border-radius:14px; border:none; font-weight:800; cursor:pointer; font-size:14px; font-family:'Nunito',sans-serif;}
+  .modal-actions .cancel{background:var(--line); color:var(--ink);}
+  .modal-actions .confirm{background:var(--accent-strong); color:#fff;}
+
+  .loading-screen{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    height:60vh; gap:10px; color:var(--ink-soft); font-weight:800;
+  }
+  .loading-screen .spin{font-size:40px; animation:bob 1s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+  /* ---------- Lock screen ---------- */
+  .lock-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:80vh;
+    padding:20px 10px;
+  }
+  .lock-card{
+    background:var(--cream-2);
+    border-radius:var(--radius-lg);
+    padding:30px 26px;
+    max-width:360px;
+    width:100%;
+    box-shadow:var(--shadow);
+    text-align:center;
+  }
+  .lock-card .lock-mark{
+    width:56px;height:56px;
+    border-radius:18px;
+    background:linear-gradient(135deg, var(--blush), var(--lavender));
+    display:flex;align-items:center;justify-content:center;
+    font-size:28px;
+    margin:0 auto 14px;
+  }
+  .lock-card h2{
+    font-family:'Baloo 2', sans-serif;
+    font-size:19px;
+    margin:0 0 6px;
+  }
+  .lock-card p.sub{
+    font-size:13px;
+    color:var(--ink-soft);
+    font-weight:700;
+    margin:0 0 18px;
+    line-height:1.4;
+  }
+  .lock-card input[type="password"]{
+    width:100%;
+    padding:12px 14px;
+    border-radius:14px;
+    border:2px solid var(--line);
+    font-family:'Nunito',sans-serif;
+    font-size:15px;
+    margin-bottom:10px;
+    text-align:center;
+    background:var(--input-bg);
+    color:var(--ink);
+  }
+  .lock-card input[type="password"]:focus{outline:none; border-color:var(--lavender-deep);}
+  .lock-card .lock-error{
+    color:var(--coral-deep);
+    font-weight:800;
+    font-size:12.5px;
+    margin-bottom:10px;
+    min-height:16px;
+  }
+  .lock-card button.lock-submit{
+    width:100%;
+    border:none;
+    background:var(--accent-strong);
+    color:#fff;
+    padding:12px;
+    border-radius:14px;
+    font-weight:800;
+    font-size:14.5px;
+    cursor:pointer;
+    margin-bottom:10px;
+  }
+  .lock-card .lock-forgot{
+    font-size:12px;
+    font-weight:800;
+    color:var(--ink-soft);
+    text-decoration:underline;
+    cursor:pointer;
+    background:none;
+    border:none;
+  }
+  .lock-card .lock-note{
+    font-size:11px;
+    color:var(--ink-soft);
+    font-weight:600;
+    margin-top:16px;
+    line-height:1.5;
+    border-top:1px dashed var(--line);
+    padding-top:12px;
+  }
+
+  @media (min-width:520px){
+    .stat-widget{grid-template-columns: 1fr 1fr 1fr;}
+    .stat-card.left{grid-column: span 1;}
+  }
+</style>
+</head>
+<body>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="app" id="app">
+  <div class="loading-screen" id="loadingScreen">
+    <div class="spin">🐷</div>
+    <div>waking up your budget...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet" id="modalSheet"></div></div>
+
+<script>
+/* ============================= STATE ============================= */
+const EMOJI_CHOICES = ['🐷','🦊','🐻','🐰','🐨','🦄','🐢','🐸','🐱','🐶','🦉','🐧'];
+const COLOR_CHOICES = ['#F6C9D6','#D9CFF2','#BEEDDD','#FFDCB0','#F49C9C','#A8D8F0','#FFF3A8'];
+
+const CATEGORY_EMOJI_GROUPS = {
+  'Smileys': ['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','😘','😗','😋','😛','😝','😜','🤪','🤑','🤗','🤔','🤐','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🥳','😎','🤓','🧐','😕','😟','🙁','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','👻','🤖','😺','😻','😽'],
+  'Animals': ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🦗','🕷️','🦂','🐢','🐍','🦎','🦖','🐙','🦑','🦐','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🐘','🦏','🐪','🐫','🦒','🐃','🐂','🐄','🐎','🐖','🐑','🐐','🦌','🐕','🐩','🐈','🐓','🦃','🕊️','🐇','🐁','🐀','🐿️'],
+  'Food': ['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️','🌽','🥕','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🥞','🧇','🥓','🥩','🍗','🍖','🌭','🍔','🍟','🍕','🥪','🌮','🌯','🥗','🥘','🍜','🍝','🍣','🍱','🍛','🍤','🍙','🍚','🍥','🥮','🍢','🍡','🍦','🍩','🍪','🎂','🍰','🧁','🥧','🍫','🍬','🍭','☕','🍵','🧋','🧃','🥤','🍶','🍺','🍷','🥂','🍾'],
+  'Activities': ['⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🎱','🏓','🏸','🥊','🥋','🎯','🎣','🥏','🛹','⛸️','🎿','🏂','🏋️','🤸','🤺','🏇','🧘','🏄','🚴','🏊','🎮','🕹️','🎲','🧩','🎨','🎭','🎬','🎤','🎧','🎸','🎹','🥁','🎺','🎻','🪀','🪁','🎳','🎰','🧵','🧶','🎳','🃏','🀄','♟️'],
+  'Travel': ['🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🚚','🚛','🚜','🛵','🏍️','🚲','🛴','✈️','🚀','🚁','⛵','🚤','🛳️','⛴️','🚂','🚆','🚇','🚉','🏠','🏡','🏢','🏬','🏥','🏦','🏨','⛪','🕌','🏰','🗽','🗼','🌉','🎡','🎢','🏖️','⛰️','🏕️','🌋','🏜️'],
+  'Objects': ['💡','🔦','🕯️','📱','💻','⌨️','🖥️','🖨️','📷','📺','📻','🎙️','☎️','📞','🔋','🔌','💰','💵','💴','💶','💷','💳','🪙','💎','⚖️','🧰','🔧','🔨','🪛','🔩','⚙️','🧲','🔫','🧪','🧬','🔭','🔬','📡','🚪','🛏️','🛋️','🚽','🚿','🛁','🧴','🧻','🧹','🧺','🧼','🪒','🧯','🛒','🎁','🎈','🎀','🪄','📚','📖','📝','✂️','📌','📎','📅','📆','🗂️','🗑️','🔑','🔒'],
+  'Symbols': ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','✨','🌟','⭐','🌈','☀️','🌤️','⛅','🌧️','⛈️','❄️','☃️','🔥','💧','🌊','✅','❌','❗','❓','💯','🔔','🎉','🎊','🏆','🥇','🥈','🥉','🎗️','🏅']
+};
+
+let state = null;
+let ui = {
+  addingExpenseFor: null,
+  addingCategory: false,
+  editingBalance: false,
+};
+
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function fmt(n){
+  n = Number(n)||0;
+  return '$' + n.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtDate(iso){
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString(undefined,{month:'short', day:'numeric'});
+}
+
+function defaultProfile(){
+  return {
+    balance: 0,
+    periodType: 'week', // week | biweek | month
+    periodOffset: 0,
+    calendarOffset: 0,
+    categoryViewMode: 'list', // list | grid
+    categories: [],
+    paydays: [],
+    subscriptions: [],
+    bills: []
+  };
+}
+
+function defaultState(){
+  const id = uid();
+  return {
+    users: [{id, name:'Me', emoji:'🐷', color:'#F6C9D6', theme:'default'}],
+    activeUserId: id,
+    activeTab: 'budget',
+    profiles: { [id]: defaultProfile() }
+  };
+}
+
+/* ============================= STORAGE BACKEND ============================= */
+/* Uses window.storage when running inside a Claude artifact; falls back to
+   localStorage automatically when hosted standalone (e.g. GitHub Pages). */
+const VAULT_KEY = 'budgetbuddy-vault-v1';
+
+function hasNativeStorage(){
+  return typeof window.storage !== 'undefined' && window.storage !== null;
+}
+async function storageGetRaw(key){
+  if(hasNativeStorage()){
+    try{ const res = await window.storage.get(key, false); return res ? res.value : null; }
+    catch(e){ return null; }
+  }
+  try{ return localStorage.getItem(key); }catch(e){ return null; }
+}
+async function storageSetRaw(key, value){
+  if(hasNativeStorage()){
+    try{ await window.storage.set(key, value, false); return true; }catch(e){ return false; }
+  }
+  try{ localStorage.setItem(key, value); return true; }catch(e){ return false; }
+}
+async function storageDeleteRaw(key){
+  if(hasNativeStorage()){
+    try{ await window.storage.delete(key, false); }catch(e){}
+    return;
+  }
+  try{ localStorage.removeItem(key); }catch(e){}
+}
+
+/* ============================= ENCRYPTION ============================= */
+/* The whole budget (all profiles) is encrypted as one blob with a key
+   derived from the person's password via PBKDF2, then AES-GCM. The salt/iv
+   are not secret, only the password is — so the source being public on
+   GitHub Pages doesn't expose the data itself. */
+let cryptoKey = null;
+let cachedSalt = null;
+
+function bufToB64(buf){
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64ToBuf(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function randomSaltB64(){
+  return bufToB64(crypto.getRandomValues(new Uint8Array(16)).buffer);
+}
+async function deriveKey(password, saltB64){
+  const enc = new TextEncoder();
+  const salt = b64ToBuf(saltB64);
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:150000, hash:'SHA-256'},
+    baseKey,
+    {name:'AES-GCM', length:256},
+    false,
+    ['encrypt','decrypt']
+  );
+}
+async function encryptJson(key, obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(obj));
+  const cipherBuf = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, data);
+  return { iv: bufToB64(iv.buffer), cipher: bufToB64(cipherBuf) };
+}
+async function decryptJson(key, ivB64, cipherB64){
+  const iv = new Uint8Array(b64ToBuf(ivB64));
+  const plainBuf = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, b64ToBuf(cipherB64));
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+/* ============================= PERSISTENCE ============================= */
+let saveTimeout = null;
+function saveState(showToast){
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(async ()=>{
+    try{
+      const {iv, cipher} = await encryptJson(cryptoKey, state);
+      await storageSetRaw(VAULT_KEY, JSON.stringify({salt:cachedSalt, iv, cipher}));
+      if(showToast) flashToast('Saved ✓');
+    }catch(e){
+      flashToast('Could not save — try again');
+    }
+  }, 150);
+}
+
+function flashToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 1400);
+}
+
+/* ============================= AUTH / LOCK SCREEN ============================= */
+async function initAuth(){
+  const raw = await storageGetRaw(VAULT_KEY);
+  let vault = null;
+  if(raw){ try{ vault = JSON.parse(raw); }catch(e){ vault = null; } }
+
+  if(!vault || !vault.salt){
+    renderSetPasswordScreen();
+  } else {
+    renderUnlockScreen(vault);
+  }
+}
+
+function lockShell(innerHtml){
+  document.getElementById('app').innerHTML = `<div class="lock-wrap"><div class="lock-card">${innerHtml}</div></div>`;
+}
+
+function renderSetPasswordScreen(){
+  lockShell(`
+    <div class="lock-mark">🐷</div>
+    <h2>Protect your budget</h2>
+    <p class="sub">Set a password to lock this app. You'll need it every time you open it here.</p>
+    <input type="password" id="newPass" placeholder="Create a password" autocomplete="new-password">
+    <input type="password" id="newPassConfirm" placeholder="Confirm password" autocomplete="new-password">
+    <div class="lock-error" id="lockError"></div>
+    <button class="lock-submit" id="setPassBtn">Lock it in</button>
+    <div class="lock-note">Your data is encrypted with this password right in your browser. There's no way to recover it if you forget the password — so pick something memorable.</div>
+  `);
+  const err = document.getElementById('lockError');
+  const submit = async ()=>{
+    const p1 = document.getElementById('newPass').value;
+    const p2 = document.getElementById('newPassConfirm').value;
+    if(!p1 || p1.length < 4){ err.textContent = 'Use at least 4 characters.'; return; }
+    if(p1 !== p2){ err.textContent = "Passwords don't match."; return; }
+    err.textContent = '';
+    cachedSalt = randomSaltB64();
+    cryptoKey = await deriveKey(p1, cachedSalt);
+    state = defaultState();
+    const {iv, cipher} = await encryptJson(cryptoKey, state);
+    await storageSetRaw(VAULT_KEY, JSON.stringify({salt:cachedSalt, iv, cipher}));
+    render();
+  };
+  document.getElementById('setPassBtn').addEventListener('click', submit);
+  document.getElementById('newPassConfirm').addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+}
+
+function renderUnlockScreen(vault){
+  cachedSalt = vault.salt;
+  lockShell(`
+    <div class="lock-mark">🔒</div>
+    <h2>Welcome back</h2>
+    <p class="sub">Enter your password to unlock your budget.</p>
+    <input type="password" id="unlockPass" placeholder="Password" autocomplete="current-password">
+    <div class="lock-error" id="lockError"></div>
+    <button class="lock-submit" id="unlockBtn">Unlock</button>
+    <button class="lock-forgot" id="forgotBtn">Forgot password?</button>
+  `);
+  const err = document.getElementById('lockError');
+  const submit = async ()=>{
+    const pass = document.getElementById('unlockPass').value;
+    if(!pass){ err.textContent = 'Enter your password.'; return; }
+    try{
+      const key = await deriveKey(pass, vault.salt);
+      const decrypted = await decryptJson(key, vault.iv, vault.cipher);
+      cryptoKey = key;
+      state = decrypted;
+      render();
+    }catch(e){
+      err.textContent = 'Incorrect password — try again.';
+      document.getElementById('unlockPass').value = '';
+      document.getElementById('unlockPass').focus();
+    }
+  };
+  document.getElementById('unlockBtn').addEventListener('click', submit);
+  document.getElementById('unlockPass').addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+  document.getElementById('forgotBtn').addEventListener('click', renderResetConfirmScreen);
+}
+
+function renderResetConfirmScreen(){
+  lockShell(`
+    <div class="lock-mark">😥</div>
+    <h2>Reset app data?</h2>
+    <p class="sub">Without the password there's no way to decrypt what's saved. Resetting erases it for good and starts fresh.</p>
+    <button class="lock-submit" id="confirmResetBtn" style="background:var(--coral-deep);">Erase and start over</button>
+    <button class="lock-forgot" id="cancelResetBtn">Never mind, go back</button>
+  `);
+  document.getElementById('confirmResetBtn').addEventListener('click', async ()=>{
+    await storageDeleteRaw(VAULT_KEY);
+    renderSetPasswordScreen();
+  });
+  document.getElementById('cancelResetBtn').addEventListener('click', initAuth);
+}
+
+/* ============================= PERIOD MATH ============================= */
+function startOfWeek(d){
+  const dd = new Date(d);
+  dd.setHours(0,0,0,0);
+  dd.setDate(dd.getDate() - dd.getDay());
+  return dd;
+}
+function daysBetween(a,b){ return Math.floor((b-a)/(1000*60*60*24)); }
+
+function getPeriodRange(periodType, offset){
+  const today = new Date(); today.setHours(0,0,0,0);
+  if(periodType === 'week'){
+    const base = startOfWeek(today);
+    const start = new Date(base); start.setDate(start.getDate() + offset*7);
+    const end = new Date(start); end.setDate(end.getDate()+6);
+    return {start, end};
+  }
+  if(periodType === 'biweek'){
+    const epoch = new Date(1970,0,4); // a Sunday
+    const weekBase = startOfWeek(today);
+    const weeksSinceEpoch = Math.round(daysBetween(epoch, weekBase)/7);
+    const biweekIndex = Math.floor(weeksSinceEpoch/2);
+    const currentBiweekStart = new Date(epoch); currentBiweekStart.setDate(currentBiweekStart.getDate() + biweekIndex*14);
+    const start = new Date(currentBiweekStart); start.setDate(start.getDate() + offset*14);
+    const end = new Date(start); end.setDate(end.getDate()+13);
+    return {start, end};
+  }
+  // month
+  const start = new Date(today.getFullYear(), today.getMonth()+offset, 1);
+  const end = new Date(today.getFullYear(), today.getMonth()+offset+1, 0);
+  return {start, end};
+}
+function isoOf(d){ return d.toISOString().slice(0,10); }
+function rangeLabel(periodType, range){
+  const opts = {month:'short', day:'numeric'};
+  const s = range.start.toLocaleDateString(undefined, opts);
+  const e = range.end.toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+  if(periodType==='month'){
+    return range.start.toLocaleDateString(undefined,{month:'long', year:'numeric'});
+  }
+  return s + ' – ' + e;
+}
+function dateInRange(iso, range){
+  const d = new Date(iso+'T00:00:00');
+  return d >= range.start && d <= range.end;
+}
+
+/* ============================= HELPERS ============================= */
+function activeProfile(){
+  return state.profiles[state.activeUserId];
+}
+function activeUser(){
+  return state.users.find(u=>u.id===state.activeUserId);
+}
+
+/* ============================= RENDER ============================= */
+function render(){
+  const app = document.getElementById('app');
+  const p = activeProfile();
+  const u = activeUser();
+  applyTheme(u.theme || 'default');
+  const range = getPeriodRange(p.periodType, p.periodOffset);
+
+  let totalSpent = 0;
+  p.categories.forEach(c=>{
+    (c.expenses||[]).forEach(e=>{
+      if(dateInRange(e.date, range)) totalSpent += Number(e.amount)||0;
+    });
+  });
+
+  const extras = getPeriodExtras(range);
+  const categoryBudgetTotal = p.categories.reduce((s,c)=> s + (Number(c.budget)||0), 0);
+  const totalBudgeted = categoryBudgetTotal + extras.total;
+  const leftAfterBudget = (Number(p.balance)||0) - totalBudgeted;
+  const isGood = leftAfterBudget >= 0;
+  const nextPayday = getNextPayday();
+
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-title"><span class="mark">🐷</span> Budget Buddy</div>
+      <div class="header-actions">
+        <div class="user-menu-wrap" id="userMenuWrap">
+          <button class="user-menu-btn" id="userMenuBtn">
+            <span class="avatar" style="background:${u.color}">${u.emoji}</span>
+            <span class="name">${escapeHtml(u.name)}</span>
+            <span>▾</span>
+          </button>
+          <div class="user-dropdown" id="userDropdown"></div>
+        </div>
+        <button class="settings-btn" id="settingsBtn">⚙️</button>
+      </div>
+    </div>
+
+    <div class="stat-widget">
+      <div class="stat-card balance">
+        <div class="label">Current money <button class="edit-btn" id="editBalanceBtn">✎</button></div>
+        <div id="balanceDisplay">
+          <div class="value">${fmt(p.balance)}</div>
+        </div>
+      </div>
+      <div class="stat-card budgeted" id="budgetedCard">
+        <div class="label">Budgeted</div>
+        <div class="value">${fmt(totalBudgeted)}</div>
+      </div>
+      <div class="stat-card spent" id="spentCard">
+        <div class="label">Spent</div>
+        <div class="value">${fmt(totalSpent)}</div>
+      </div>
+      <div class="stat-card left ${isGood?'good':'bad'}">
+        <div>
+          <div class="label">Left after budgeting</div>
+          <div class="value">${fmt(leftAfterBudget)}</div>
+        </div>
+        <div class="mood">${isGood ? (leftAfterBudget > totalBudgeted*0.3 || totalBudgeted===0 ? '😊' : '🙂') : '😰'}</div>
+      </div>
+    </div>
+
+    <div class="calendar-card" id="calendarCard"></div>
+
+    <div class="payday-banner" id="paydayBanner">
+      <div class="pb-left">
+        <span class="pb-icon">💰</span>
+        <div>
+          <div class="pb-label">${nextPayday ? 'Next payday' : 'Paydays'}</div>
+          <div class="pb-value">${nextPayday ? `${escapeHtml(nextPayday.label||'Payday')} · ${fmtDate(nextPayday.date)} · ${fmt(nextPayday.amount)}` : 'None added yet'}</div>
+        </div>
+      </div>
+      <div class="pb-manage">Manage</div>
+    </div>
+
+    <div class="period-bar">
+      <div class="period-toggle" id="periodToggle">
+        <button data-p="week" class="${p.periodType==='week'?'active':''}">Week</button>
+        <button data-p="biweek" class="${p.periodType==='biweek'?'active':''}">2-Week</button>
+        <button data-p="month" class="${p.periodType==='month'?'active':''}">Month</button>
+      </div>
+      <div class="period-nav">
+        <button id="periodPrev">‹</button>
+        <button id="periodToday">•</button>
+        <button id="periodNext">›</button>
+      </div>
+    </div>
+    <div class="period-range">${rangeLabel(p.periodType, range)}</div>
+
+    <div class="nav-tabs" id="navTabs">
+      <button data-tab="budget" class="${state.activeTab==='budget'?'active':''}"><span class="icon">🗂️</span>Budget</button>
+      <button data-tab="subs" class="${state.activeTab==='subs'?'active':''}"><span class="icon">🔁</span>Subscriptions</button>
+      <button data-tab="bills" class="${state.activeTab==='bills'?'active':''}"><span class="icon">🧾</span>Bills</button>
+    </div>
+
+    <div class="section ${state.activeTab==='budget'?'active':''}" id="section-budget"></div>
+    <div class="section ${state.activeTab==='subs'?'active':''}" id="section-subs"></div>
+    <div class="section ${state.activeTab==='bills'?'active':''}" id="section-bills"></div>
+  `;
+
+  renderUserMenu();
+  if(ui.editingBalance) renderBalanceEdit();
+  renderCalendar();
+  renderBudgetSection(range);
+  renderSubsSection();
+  renderBillsSection();
+  attachTopHandlers();
+
+  document.getElementById('paydayBanner').addEventListener('click', openPaydaysModal);
+  document.getElementById('budgetedCard').addEventListener('click', ()=> openBudgetedBreakdown(range, extras));
+  document.getElementById('spentCard').addEventListener('click', ()=> openSpentBreakdown(range));
+  document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+}
+
+/* ---------- theme ---------- */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme || 'default');
+}
+
+/* ---------- period extras: subscriptions & bills due within the current period ---------- */
+function getPeriodExtras(range){
+  const p = activeProfile();
+  const subs = [];
+  const bills = [];
+  const cursor = new Date(range.start);
+  while(cursor <= range.end){
+    const y = cursor.getFullYear(), m = cursor.getMonth(), d = cursor.getDate();
+    const evs = eventsOnDate(y,m,d);
+    evs.forEach(e=>{
+      if(e.type==='sub' && !subs.find(x=>x.id===e.id)) subs.push({...e, date: isoOf(cursor)});
+      if(e.type==='bill' && !bills.find(x=>x.id===e.id)) bills.push({...e, date: isoOf(cursor)});
+    });
+    cursor.setDate(cursor.getDate()+1);
+  }
+  const total = subs.reduce((s,x)=>s+(Number(x.amount)||0),0) + bills.reduce((s,x)=>s+(Number(x.amount)||0),0);
+  return {subs, bills, total};
+}
+
+function getNextPayday(){
+  const p = activeProfile();
+  const today = new Date(); today.setHours(0,0,0,0);
+  let best = null;
+  (p.paydays||[]).forEach(pd=>{
+    const base = new Date(pd.date+'T00:00:00');
+    let candidate = null;
+    if(pd.recurring==='none'){
+      candidate = base >= today ? base : null;
+    } else {
+      const step = pd.recurring==='weekly' ? 7 : pd.recurring==='biweekly' ? 14 : null;
+      if(step){
+        let diff = Math.round((today-base)/(1000*60*60*24));
+        let stepsForward = Math.ceil(diff/step);
+        candidate = new Date(base); candidate.setDate(candidate.getDate() + Math.max(stepsForward,0)*step);
+        if(candidate < today) candidate.setDate(candidate.getDate()+step);
+      } else if(pd.recurring==='monthly'){
+        candidate = new Date(today.getFullYear(), today.getMonth(), base.getDate());
+        if(candidate < today) candidate = new Date(today.getFullYear(), today.getMonth()+1, base.getDate());
+      }
+    }
+    if(candidate && (!best || candidate < best.date)){
+      best = {date: isoOf(candidate), amount: pd.amount, label: pd.label};
+    }
+  });
+  return best;
+}
+
+/* ---------- breakdown modals ---------- */
+function openBudgetedBreakdown(range, extras){
+  const p = activeProfile();
+  const catRows = p.categories.map(c=>`
+    <div class="breakdown-row">
+      <span class="bd-name">${c.icon||'🗂️'} ${escapeHtml(c.name)}</span>
+      <span class="bd-amt">${fmt(c.budget)}</span>
+    </div>
+  `).join('');
+  const subRows = extras.subs.map(s=>`
+    <div class="breakdown-row">
+      <span class="bd-name">🔁 ${escapeHtml(s.label)} <span style="font-weight:600;color:var(--ink-soft);font-size:11px;">(${fmtDate(s.date)})</span></span>
+      <span class="bd-amt">${fmt(s.amount)}</span>
+    </div>
+  `).join('');
+  const billRows = extras.bills.map(b=>`
+    <div class="breakdown-row">
+      <span class="bd-name">🧾 ${escapeHtml(b.label)} <span style="font-weight:600;color:var(--ink-soft);font-size:11px;">(${fmtDate(b.date)})</span></span>
+      <span class="bd-amt">${fmt(b.amount)}</span>
+    </div>
+  `).join('');
+  const total = p.categories.reduce((s,c)=>s+(Number(c.budget)||0),0) + extras.total;
+  openModal(`
+    <h3>Where it's budgeted</h3>
+    ${catRows ? `<div class="breakdown-section-label">Categories</div>${catRows}` : ''}
+    ${subRows ? `<div class="breakdown-section-label">Subscriptions due this period</div>${subRows}` : ''}
+    ${billRows ? `<div class="breakdown-section-label">Bills due this period</div>${billRows}` : ''}
+    ${(!catRows && !subRows && !billRows) ? `<div class="empty" style="padding:16px 0;">Nothing budgeted yet.</div>` : ''}
+    <div class="breakdown-total"><span>Total budgeted</span><span>${fmt(total)}</span></div>
+    <div class="modal-actions"><button class="cancel" id="mCancel" style="flex:1;">Close</button></div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+}
+
+function openSpentBreakdown(range){
+  const p = activeProfile();
+  let rows = [];
+  p.categories.forEach(c=>{
+    (c.expenses||[]).forEach(e=>{
+      if(dateInRange(e.date, range)) rows.push({...e, catName:c.name, catIcon:c.icon});
+    });
+  });
+  rows.sort((a,b)=> b.date.localeCompare(a.date));
+  const total = rows.reduce((s,r)=>s+(Number(r.amount)||0),0);
+  openModal(`
+    <h3>Where it went</h3>
+    ${rows.length ? rows.map(r=>`
+      <div class="breakdown-row">
+        <span class="bd-name">${r.catIcon||'🗂️'} ${escapeHtml(r.catName)} <span style="font-weight:600;color:var(--ink-soft);font-size:11px;">(${fmtDate(r.date)}${r.note ? ' · '+escapeHtml(r.note) : ''})</span></span>
+        <span class="bd-amt">${fmt(r.amount)}</span>
+      </div>
+    `).join('') : `<div class="empty" style="padding:16px 0;">No spending logged this period.</div>`}
+    <div class="breakdown-total"><span>Total spent</span><span>${fmt(total)}</span></div>
+    <div class="modal-actions"><button class="cancel" id="mCancel" style="flex:1;">Close</button></div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+}
+
+/* ---------- user row ---------- */
+function renderUserMenu(){
+  const btn = document.getElementById('userMenuBtn');
+  const dropdown = document.getElementById('userDropdown');
+
+  function closeDropdown(){
+    dropdown.classList.remove('open');
+    document.removeEventListener('click', outsideClick);
+  }
+  function outsideClick(e){
+    if(!e.target.closest('#userMenuWrap')) closeDropdown();
+  }
+
+  btn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const isOpen = dropdown.classList.contains('open');
+    if(isOpen){ closeDropdown(); return; }
+    renderDropdownContent();
+    dropdown.classList.add('open');
+    setTimeout(()=> document.addEventListener('click', outsideClick), 0);
+  });
+
+  function renderDropdownContent(){
+    dropdown.innerHTML = state.users.map(u=>`
+      <div class="user-dropdown-row ${u.id===state.activeUserId?'active':''}" data-switch-user="${u.id}">
+        <span class="avatar" style="background:${u.color}">${u.emoji}</span>
+        <span class="udr-name">${escapeHtml(u.name)}</span>
+        <button class="udr-icon" data-edit-user="${u.id}">✎</button>
+        ${state.users.length>1 ? `<button class="udr-icon" data-remove-user="${u.id}">🗑️</button>` : ''}
+      </div>
+    `).join('') + `
+      <div class="user-dropdown-divider"></div>
+      <div class="user-dropdown-add" id="dropdownAddUser">+ Add person</div>
+    `;
+
+    dropdown.querySelectorAll('[data-switch-user]').forEach(row=>{
+      row.addEventListener('click', (e)=>{
+        if(e.target.closest('[data-edit-user], [data-remove-user]')) return;
+        state.activeUserId = row.getAttribute('data-switch-user');
+        ui.editingBalance = false;
+        closeDropdown();
+        saveState(false);
+        render();
+      });
+    });
+    dropdown.querySelectorAll('[data-edit-user]').forEach(iconBtn=>{
+      iconBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        closeDropdown();
+        openEditUserModal(iconBtn.getAttribute('data-edit-user'));
+      });
+    });
+    dropdown.querySelectorAll('[data-remove-user]').forEach(iconBtn=>{
+      iconBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const id = iconBtn.getAttribute('data-remove-user');
+        const user = state.users.find(x=>x.id===id);
+        closeDropdown();
+        openModal(`
+          <h3>Remove ${escapeHtml(user.name)}?</h3>
+          <p style="font-size:13px;color:var(--ink-soft);margin-top:-6px;">This deletes their budget data too — it can't be undone.</p>
+          <div class="modal-actions">
+            <button class="cancel" id="mCancel">Cancel</button>
+            <button class="confirm" style="background:var(--coral-deep)" id="mConfirm">Remove</button>
+          </div>
+        `);
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('mConfirm').onclick = ()=>{
+          delete state.profiles[id];
+          state.users = state.users.filter(x=>x.id!==id);
+          if(state.activeUserId===id) state.activeUserId = state.users[0].id;
+          closeModal();
+          saveState(true);
+          render();
+        };
+      });
+    });
+    document.getElementById('dropdownAddUser').addEventListener('click', ()=>{
+      closeDropdown();
+      openAddUserModal();
+    });
+  }
+}
+
+function openAddUserModal(){
+  let chosenEmoji = EMOJI_CHOICES[Math.floor(Math.random()*EMOJI_CHOICES.length)];
+  let chosenColor = COLOR_CHOICES[state.users.length % COLOR_CHOICES.length];
+  openModal(`
+    <h3>Add a person</h3>
+    <div class="modal-row">
+      <label>Name</label>
+      <input type="text" id="newUserName" placeholder="e.g. Sam, Mom, Jamie" maxlength="20">
+    </div>
+    <div class="modal-row">
+      <label>Pick an avatar</label>
+      <div class="emoji-row" id="emojiRow">
+        ${EMOJI_CHOICES.map(em=>`<div class="emoji-opt ${em===chosenEmoji?'selected':''}" data-emoji="${em}">${em}</div>`).join('')}
+      </div>
+    </div>
+    <div class="modal-row">
+      <label>Pick a color</label>
+      <div class="swatch-row" id="colorRow">
+        ${COLOR_CHOICES.map(c=>`<div class="swatch ${c===chosenColor?'selected':''}" style="background:${c}" data-color="${c}"></div>`).join('')}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Add</button>
+    </div>
+  `);
+  document.getElementById('emojiRow').addEventListener('click', e=>{
+    const opt = e.target.closest('[data-emoji]');
+    if(!opt) return;
+    chosenEmoji = opt.getAttribute('data-emoji');
+    document.querySelectorAll('#emojiRow .emoji-opt').forEach(x=>x.classList.remove('selected'));
+    opt.classList.add('selected');
+  });
+  document.getElementById('colorRow').addEventListener('click', e=>{
+    const opt = e.target.closest('[data-color]');
+    if(!opt) return;
+    chosenColor = opt.getAttribute('data-color');
+    document.querySelectorAll('#colorRow .swatch').forEach(x=>x.classList.remove('selected'));
+    opt.classList.add('selected');
+  });
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const nameInput = document.getElementById('newUserName');
+    const name = nameInput.value.trim();
+    if(!name){ nameInput.style.borderColor = 'var(--coral-deep)'; return; }
+    const id = uid();
+    state.users.push({id, name, emoji:chosenEmoji, color:chosenColor, theme:'default'});
+    state.profiles[id] = defaultProfile();
+    state.activeUserId = id;
+    closeModal();
+    saveState(true);
+    render();
+  };
+}
+
+function openEditUserModal(userId){
+  const user = state.users.find(u=>u.id===userId);
+  if(!user) return;
+  let chosenEmoji = user.emoji;
+  let chosenColor = user.color;
+  openModal(`
+    <h3>Edit person</h3>
+    <div class="modal-row">
+      <label>Name</label>
+      <input type="text" id="editUserName" value="${escapeHtml(user.name)}" maxlength="20">
+    </div>
+    <div class="modal-row">
+      <label>Avatar</label>
+      <div class="emoji-row" id="emojiRow">
+        ${EMOJI_CHOICES.map(em=>`<div class="emoji-opt ${em===chosenEmoji?'selected':''}" data-emoji="${em}">${em}</div>`).join('')}
+      </div>
+    </div>
+    <div class="modal-row">
+      <label>Color</label>
+      <div class="swatch-row" id="colorRow">
+        ${COLOR_CHOICES.map(c=>`<div class="swatch ${c===chosenColor?'selected':''}" style="background:${c}" data-color="${c}"></div>`).join('')}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Save</button>
+    </div>
+  `);
+  document.getElementById('emojiRow').addEventListener('click', e=>{
+    const opt = e.target.closest('[data-emoji]');
+    if(!opt) return;
+    chosenEmoji = opt.getAttribute('data-emoji');
+    document.querySelectorAll('#emojiRow .emoji-opt').forEach(x=>x.classList.remove('selected'));
+    opt.classList.add('selected');
+  });
+  document.getElementById('colorRow').addEventListener('click', e=>{
+    const opt = e.target.closest('[data-color]');
+    if(!opt) return;
+    chosenColor = opt.getAttribute('data-color');
+    document.querySelectorAll('#colorRow .swatch').forEach(x=>x.classList.remove('selected'));
+    opt.classList.add('selected');
+  });
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const nameInput = document.getElementById('editUserName');
+    const name = nameInput.value.trim();
+    if(!name){ nameInput.style.borderColor = 'var(--coral-deep)'; return; }
+    user.name = name;
+    user.emoji = chosenEmoji;
+    user.color = chosenColor;
+    closeModal();
+    saveState(true);
+    render();
+  };
+}
+
+/* ---------- settings ---------- */
+const THEME_OPTIONS = [
+  {id:'default', label:'Original', sub:'The classic pastel look', colors:['#F6C9D6','#D9CFF2','#BEEDDD']},
+  {id:'light',   label:'Light',    sub:'Bright and crisp',       colors:['#FBD8E3','#E3DBF7','#D3F3E7']},
+  {id:'dark',    label:'Dark',     sub:'Easy on the eyes at night', colors:['#5C3A49','#3F3660','#2C4A42']},
+];
+function openSettingsModal(){
+  const u = activeUser();
+  const currentTheme = u.theme || 'default';
+  openModal(`
+    <h3>⚙️ Settings</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-weight:700;margin-top:-8px;">Theme for ${escapeHtml(u.name)}</p>
+    <div id="themeOptions">
+      ${THEME_OPTIONS.map(t=>`
+        <div class="theme-option ${t.id===currentTheme?'selected':''}" data-theme-choice="${t.id}">
+          <div class="swatch-preview">${t.colors.map(c=>`<span style="background:${c}"></span>`).join('')}</div>
+          <div>
+            <div class="to-label">${t.label}</div>
+            <div class="to-sub">${t.sub}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="modal-actions"><button class="cancel" id="mCancel" style="flex:1;">Done</button></div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.querySelectorAll('[data-theme-choice]').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      const themeId = opt.getAttribute('data-theme-choice');
+      activeUser().theme = themeId;
+      applyTheme(themeId);
+      document.querySelectorAll('[data-theme-choice]').forEach(o=>o.classList.remove('selected'));
+      opt.classList.add('selected');
+      saveState(true);
+    });
+  });
+}
+
+/* ---------- balance edit ---------- */
+function attachTopHandlers(){
+  document.getElementById('editBalanceBtn').addEventListener('click', ()=>{
+    ui.editingBalance = true;
+    renderBalanceEdit();
+  });
+  document.getElementById('periodToggle').addEventListener('click', e=>{
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    activeProfile().periodType = btn.getAttribute('data-p');
+    activeProfile().periodOffset = 0;
+    saveState(false);
+    render();
+  });
+  document.getElementById('periodPrev').addEventListener('click', ()=>{
+    activeProfile().periodOffset -= 1; saveState(false); render();
+  });
+  document.getElementById('periodNext').addEventListener('click', ()=>{
+    activeProfile().periodOffset += 1; saveState(false); render();
+  });
+  document.getElementById('periodToday').addEventListener('click', ()=>{
+    activeProfile().periodOffset = 0; saveState(false); render();
+  });
+  document.getElementById('navTabs').addEventListener('click', e=>{
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    state.activeTab = btn.getAttribute('data-tab');
+    saveState(false);
+    render();
+  });
+}
+
+function renderBalanceEdit(){
+  const holder = document.getElementById('balanceDisplay');
+  if(!ui.editingBalance) return;
+  const p = activeProfile();
+  holder.innerHTML = `
+    <div class="balance-edit">
+      <input type="number" step="0.01" id="balanceInput" value="${p.balance}">
+      <button id="balanceSave">✓</button>
+    </div>
+  `;
+  const input = document.getElementById('balanceInput');
+  input.focus(); input.select();
+  document.getElementById('balanceSave').addEventListener('click', commitBalance);
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') commitBalance(); });
+}
+function commitBalance(){
+  const input = document.getElementById('balanceInput');
+  const val = parseFloat(input.value);
+  activeProfile().balance = isNaN(val) ? 0 : val;
+  ui.editingBalance = false;
+  saveState(true);
+  render();
+}
+
+/* ============================= CALENDAR ============================= */
+const WEEKDAY_LABELS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTH_LABELS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function daysInMonth(year, month){ return new Date(year, month+1, 0).getDate(); }
+
+function eventsOnDate(y,m,d){
+  const p = activeProfile();
+  const events = [];
+  const dateObj = new Date(y,m,d); dateObj.setHours(0,0,0,0);
+
+  (p.paydays||[]).forEach(pd=>{
+    const pdDate = new Date(pd.date+'T00:00:00');
+    if(dateObj < pdDate) return;
+    const diffDays = Math.round((dateObj-pdDate)/(1000*60*60*24));
+    let match = false;
+    if(pd.recurring==='none') match = diffDays===0;
+    else if(pd.recurring==='weekly') match = diffDays % 7 === 0;
+    else if(pd.recurring==='biweekly') match = diffDays % 14 === 0;
+    else if(pd.recurring==='monthly') match = pdDate.getDate() === d || (pdDate.getDate() > daysInMonth(y,m) && d === daysInMonth(y,m));
+    if(match) events.push({type:'payday', label: pd.label || 'Payday', amount: pd.amount, id: pd.id});
+  });
+
+  (p.subscriptions||[]).forEach(s=>{
+    if(!s.billingDate) return;
+    const sd = new Date(s.billingDate+'T00:00:00');
+    if(dateObj < sd) return;
+    let match = false;
+    if(s.cycle==='monthly') match = sd.getDate() === d || (sd.getDate() > daysInMonth(y,m) && d === daysInMonth(y,m));
+    else if(s.cycle==='yearly') match = sd.getDate()===d && sd.getMonth()===m;
+    if(match) events.push({type:'sub', label: s.name, amount: s.amount, id: s.id});
+  });
+
+  (p.bills||[]).forEach(b=>{
+    if(!b.dueDate) return;
+    const bd = new Date(b.dueDate+'T00:00:00');
+    if(bd.getFullYear()===y && bd.getMonth()===m && bd.getDate()===d) events.push({type:'bill', label:b.name, amount:b.amount, id:b.id, paid:b.paid});
+  });
+
+  return events;
+}
+
+function renderCalendar(){
+  const holder = document.getElementById('calendarCard');
+  const p = activeProfile();
+  const now = new Date();
+  const base = new Date(now.getFullYear(), now.getMonth()+ (p.calendarOffset||0), 1);
+  const y = base.getFullYear(), m = base.getMonth();
+  const totalDays = daysInMonth(y,m);
+  const firstWeekday = new Date(y,m,1).getDay();
+  const prevMonthDays = daysInMonth(y, m-1<0?11:m-1);
+  const isTodayMonth = now.getFullYear()===y && now.getMonth()===m;
+
+  let cells = [];
+  for(let i=0;i<firstWeekday;i++){
+    cells.push({day: prevMonthDays - firstWeekday + 1 + i, outside:true});
+  }
+  for(let d=1; d<=totalDays; d++){
+    cells.push({day:d, outside:false, isToday: isTodayMonth && d===now.getDate()});
+  }
+  while(cells.length % 7 !== 0){
+    cells.push({day: cells.length - (firstWeekday+totalDays) + 1, outside:true});
+  }
+
+  holder.innerHTML = `
+    <div class="calendar-head">
+      <div class="calendar-title">${MONTH_LABELS[m]} ${y}</div>
+      <div class="calendar-nav">
+        <button id="calPrev">‹</button>
+        <span class="today-link" id="calToday">today</span>
+        <button id="calNext">›</button>
+      </div>
+    </div>
+    <div class="cal-weekdays">${WEEKDAY_LABELS.map(w=>`<div>${w}</div>`).join('')}</div>
+    <div class="cal-grid" id="calGrid"></div>
+  `;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = cells.map(c=>{
+    if(c.outside){
+      return `<div class="cal-cell outside"><div class="cal-daynum">${c.day}</div></div>`;
+    }
+    const evs = eventsOnDate(y,m,c.day);
+    const shown = evs.slice(0,2);
+    const extra = evs.length - shown.length;
+    return `
+      <div class="cal-cell ${c.isToday?'today':''}" data-day="${c.day}">
+        <div class="cal-daynum">${c.day}</div>
+        ${shown.map(e=>`<div class="cal-chip ${e.type==='payday'?'payday':e.type==='sub'?'sub':'bill'}">${e.type==='payday'?'💰':e.type==='sub'?'🔁':'🧾'} ${escapeHtml(e.label)}</div>`).join('')}
+        ${extra>0 ? `<div class="cal-more">+${extra} more</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('calPrev').addEventListener('click', ()=>{ p.calendarOffset = (p.calendarOffset||0) - 1; saveState(false); render(); });
+  document.getElementById('calNext').addEventListener('click', ()=>{ p.calendarOffset = (p.calendarOffset||0) + 1; saveState(false); render(); });
+  document.getElementById('calToday').addEventListener('click', ()=>{ p.calendarOffset = 0; saveState(false); render(); });
+
+  grid.querySelectorAll('.cal-cell[data-day]').forEach(cell=>{
+    cell.addEventListener('click', ()=>{
+      const d = parseInt(cell.getAttribute('data-day'),10);
+      openDayModal(y,m,d);
+    });
+  });
+}
+
+function openDayModal(y,m,d){
+  const evs = eventsOnDate(y,m,d);
+  const dateLabel = new Date(y,m,d).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
+  openModal(`
+    <h3>${dateLabel}</h3>
+    ${evs.length ? evs.map(e=>`
+      <div class="day-modal-row">
+        <span class="dm-name">${e.type==='payday'?'💰':e.type==='sub'?'🔁':'🧾'} ${escapeHtml(e.label)}</span>
+        <span class="dm-amt" style="color:${e.type==='payday'?'var(--mint-deep)':'var(--ink)'}">${e.type==='payday'?'+':''}${fmt(e.amount)}</span>
+      </div>
+    `).join('') : `<div class="empty" style="padding:16px 0;">Nothing scheduled this day.</div>`}
+    <div class="modal-actions"><button class="cancel" id="mCancel" style="flex:1;">Close</button></div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+}
+
+/* ============================= BUDGET SECTION ============================= */
+function renderBudgetSection(range){
+  const el = document.getElementById('section-budget');
+  const p = activeProfile();
+  const isGrid = p.categoryViewMode === 'grid';
+
+  const header = `
+    <h2 class="section-title">
+      <span>Budget</span>
+      <span class="view-toggle" id="viewToggle">
+        <button data-view="list" class="${!isGrid?'active':''}" title="List view">☰</button>
+        <button data-view="grid" class="${isGrid?'active':''}" title="Grid view">▦</button>
+      </span>
+    </h2>
+  `;
+
+  if(p.categories.length === 0){
+    el.innerHTML = header + `
+      <div class="empty"><span class="big">🗂️</span>No categories yet — add your first one to start budgeting.</div>
+      <div class="add-card" id="addCategoryBtn">+ Add a category</div>
+    `;
+    wireViewToggle();
+    document.getElementById('addCategoryBtn').addEventListener('click', ()=>openAddCategoryModal());
+    return;
+  }
+
+  function buildCard(c, index){
+    const spent = (c.expenses||[]).filter(e=>dateInRange(e.date, range)).reduce((s,e)=>s+(Number(e.amount)||0),0);
+    const budget = Number(c.budget)||0;
+    const pct = budget>0 ? Math.min(100, (spent/budget)*100) : (spent>0?100:0);
+    const over = spent > budget;
+    const isFirst = index===0, isLast = index===p.categories.length-1;
+    const moveControls = `
+      <div class="cat-move-col">
+        <button data-move-up="${c.id}" ${isFirst?'disabled':''} title="Move up">▲</button>
+        <button data-move-down="${c.id}" ${isLast?'disabled':''} title="Move down">▼</button>
+      </div>
+    `;
+    return `
+      <div class="category-card ${isGrid?'grid-tile':''}" data-cat="${c.id}">
+        <div class="category-top">
+          <div class="category-top-row">
+            ${moveControls}
+            <div class="category-name"><span style="font-size:17px;">${c.icon || '🗂️'}</span>${escapeHtml(c.name)}</div>
+          </div>
+          <div class="category-amounts">${fmt(spent)} <span style="opacity:.6">of</span> <b>${fmt(budget)}</b></div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${over?'var(--coral-deep)':c.color}"></div></div>
+        <div class="category-actions">
+          <button class="pill-btn primary" data-add-expense="${c.id}">+ Log spend</button>
+          <button class="pill-btn ghost" data-edit-budget="${c.id}">Edit budget</button>
+          <button class="pill-btn ghost" data-history="${c.id}">History</button>
+          <button class="icon-btn" data-del-cat="${c.id}" style="margin-left:auto;">🗑️</button>
+        </div>
+        <div id="expenseForm-${c.id}"></div>
+      </div>
+    `;
+  }
+
+  const cardsHtml = p.categories.map((c,i)=>buildCard(c,i)).join('');
+  el.innerHTML = header +
+    (isGrid ? `<div class="category-grid-wrap">${cardsHtml}</div>` : cardsHtml) +
+    `<div class="add-card" id="addCategoryBtn">+ Add a category</div>`;
+
+  wireViewToggle();
+  document.getElementById('addCategoryBtn').addEventListener('click', ()=>openAddCategoryModal());
+
+  el.querySelectorAll('[data-move-up]').forEach(btn=>{
+    btn.addEventListener('click', ()=> moveCategory(btn.getAttribute('data-move-up'), -1));
+  });
+  el.querySelectorAll('[data-move-down]').forEach(btn=>{
+    btn.addEventListener('click', ()=> moveCategory(btn.getAttribute('data-move-down'), 1));
+  });
+
+  el.querySelectorAll('[data-history]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openCategoryHistoryModal(btn.getAttribute('data-history')));
+  });
+
+  el.querySelectorAll('[data-add-expense]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const catId = btn.getAttribute('data-add-expense');
+      const formHolder = document.getElementById('expenseForm-'+catId);
+      if(formHolder.innerHTML){ formHolder.innerHTML=''; return; }
+      formHolder.innerHTML = `
+        <div class="mini-form">
+          <input type="number" step="0.01" placeholder="Amount" id="exAmt-${catId}" style="max-width:100px;">
+          <input type="text" placeholder="Note (optional)" id="exNote-${catId}">
+          <input type="date" id="exDate-${catId}" value="${todayISO()}" style="max-width:150px;">
+          <button class="pill-btn primary" id="exSave-${catId}">Add</button>
+        </div>
+      `;
+      document.getElementById('exSave-'+catId).addEventListener('click', ()=>{
+        const amt = parseFloat(document.getElementById('exAmt-'+catId).value);
+        if(isNaN(amt) || amt<=0) { flashToast('Enter an amount'); return; }
+        const note = document.getElementById('exNote-'+catId).value.trim();
+        const date = document.getElementById('exDate-'+catId).value || todayISO();
+        const cat = activeProfile().categories.find(c=>c.id===catId);
+        cat.expenses = cat.expenses || [];
+        cat.expenses.push({id:uid(), amount:amt, note, date});
+        saveState(true);
+        render();
+      });
+    });
+  });
+
+  el.querySelectorAll('[data-edit-budget]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const catId = btn.getAttribute('data-edit-budget');
+      const cat = activeProfile().categories.find(c=>c.id===catId);
+      openModal(`
+        <h3>Edit budget — ${escapeHtml(cat.name)}</h3>
+        <div class="modal-row">
+          <label>Ideal budget for this category</label>
+          <input type="number" step="0.01" id="editBudgetInput" value="${cat.budget}">
+        </div>
+        <div class="modal-actions">
+          <button class="cancel" id="mCancel">Cancel</button>
+          <button class="confirm" id="mConfirm">Save</button>
+        </div>
+      `);
+      document.getElementById('mCancel').onclick = closeModal;
+      document.getElementById('mConfirm').onclick = ()=>{
+        const val = parseFloat(document.getElementById('editBudgetInput').value);
+        cat.budget = isNaN(val) ? 0 : val;
+        closeModal(); saveState(true); render();
+      };
+    });
+  });
+
+  el.querySelectorAll('[data-del-cat]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const catId = btn.getAttribute('data-del-cat');
+      const p2 = activeProfile();
+      p2.categories = p2.categories.filter(c=>c.id!==catId);
+      saveState(true); render();
+    });
+  });
+
+  function wireViewToggle(){
+    document.getElementById('viewToggle').addEventListener('click', e=>{
+      const b = e.target.closest('button');
+      if(!b) return;
+      p.categoryViewMode = b.getAttribute('data-view');
+      saveState(false);
+      render();
+    });
+  }
+}
+
+function moveCategory(catId, direction){
+  const p = activeProfile();
+  const idx = p.categories.findIndex(c=>c.id===catId);
+  const newIdx = idx + direction;
+  if(idx<0 || newIdx<0 || newIdx>=p.categories.length) return;
+  const [item] = p.categories.splice(idx,1);
+  p.categories.splice(newIdx,0,item);
+  saveState(true);
+  render();
+}
+
+function buildEmojiPickerHtml(pickerId, selectedEmoji){
+  const groupNames = Object.keys(CATEGORY_EMOJI_GROUPS);
+  return `
+    <div class="icon-chooser-btn" id="${pickerId}-toggle" type="button">
+      <span class="box" id="${pickerId}-preview">${selectedEmoji}</span>
+      <span>Choose icon</span>
+      <span style="margin-left:auto;">▾</span>
+    </div>
+    <div class="icon-chooser-panel" id="${pickerId}-panel">
+      <div class="emoji-picker">
+        <div class="emoji-picker-tabs" id="${pickerId}-tabs">
+          ${groupNames.map((g,i)=>`<button data-group="${g}" class="${i===0?'active':''}">${g}</button>`).join('')}
+        </div>
+        <div class="emoji-picker-grid" id="${pickerId}-grid"></div>
+      </div>
+    </div>
+  `;
+}
+function wireEmojiPicker(pickerId, onSelect){
+  const groupNames = Object.keys(CATEGORY_EMOJI_GROUPS);
+  let currentGroup = groupNames[0];
+  function renderGrid(){
+    document.getElementById(pickerId+'-grid').innerHTML = CATEGORY_EMOJI_GROUPS[currentGroup].map(em=>
+      `<div class="emoji-opt" data-em="${em}">${em}</div>`
+    ).join('');
+    document.querySelectorAll('#'+pickerId+'-grid .emoji-opt').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        const em = opt.getAttribute('data-em');
+        document.getElementById(pickerId+'-preview').textContent = em;
+        onSelect(em);
+        document.getElementById(pickerId+'-panel').classList.remove('open');
+      });
+    });
+  }
+  document.getElementById(pickerId+'-tabs').addEventListener('click', e=>{
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    currentGroup = btn.getAttribute('data-group');
+    document.querySelectorAll('#'+pickerId+'-tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderGrid();
+  });
+  document.getElementById(pickerId+'-toggle').addEventListener('click', ()=>{
+    document.getElementById(pickerId+'-panel').classList.toggle('open');
+  });
+  renderGrid();
+}
+
+function openAddCategoryModal(){
+  let chosenColor = COLOR_CHOICES[activeProfile().categories.length % COLOR_CHOICES.length];
+  let chosenIcon = '🗂️';
+  openModal(`
+    <h3>New category</h3>
+    <div class="modal-row">
+      <label>Name</label>
+      <input type="text" id="catName" placeholder="e.g. Groceries, Rent, Fun money" maxlength="30">
+    </div>
+    <div class="modal-row">
+      <label>Ideal budget</label>
+      <input type="number" step="0.01" id="catBudget" placeholder="0.00">
+    </div>
+    <div class="modal-row">
+      <label>Icon</label>
+      ${buildEmojiPickerHtml('catIconPicker', chosenIcon)}
+    </div>
+    <div class="modal-row">
+      <label>Color (used for the progress bar)</label>
+      <div class="swatch-row" id="catColorRow">
+        ${COLOR_CHOICES.map(c=>`<div class="swatch ${c===chosenColor?'selected':''}" style="background:${c}" data-color="${c}"></div>`).join('')}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Add category</button>
+    </div>
+  `);
+  wireEmojiPicker('catIconPicker', (em)=>{ chosenIcon = em; });
+  document.getElementById('catColorRow').addEventListener('click', e=>{
+    const opt = e.target.closest('[data-color]');
+    if(!opt) return;
+    chosenColor = opt.getAttribute('data-color');
+    document.querySelectorAll('#catColorRow .swatch').forEach(x=>x.classList.remove('selected'));
+    opt.classList.add('selected');
+  });
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const nameInput = document.getElementById('catName');
+    const name = nameInput.value.trim();
+    if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
+    const budget = parseFloat(document.getElementById('catBudget').value)||0;
+    activeProfile().categories.push({id:uid(), name, budget, color:chosenColor, icon:chosenIcon, expenses:[]});
+    closeModal(); saveState(true); render();
+  };
+}
+
+function openCategoryHistoryModal(catId){
+  const cat = activeProfile().categories.find(c=>c.id===catId);
+  if(!cat) return;
+  const sorted = [...(cat.expenses||[])].sort((a,b)=> b.date.localeCompare(a.date));
+  openModal(`
+    <h3>${cat.icon||'🗂️'} ${escapeHtml(cat.name)} — history</h3>
+    <div id="historyList">
+      ${sorted.length ? sorted.map(e=>`
+        <div class="history-row" data-hist="${e.id}">
+          <div class="hr-top">
+            <span class="hleft">${fmtDate(e.date)}${e.note ? ' · '+escapeHtml(e.note) : ''}</span>
+            <span class="hamt">${fmt(e.amount)}</span>
+          </div>
+          <div class="hr-actions">
+            <span data-edit-hist="${e.id}">Edit</span>
+            <span class="del" data-del-hist="${e.id}">Delete</span>
+          </div>
+          <div id="histEditForm-${e.id}"></div>
+        </div>
+      `).join('') : `<div class="empty" style="padding:16px 0;">No payments logged yet.</div>`}
+    </div>
+    <div class="modal-actions"><button class="cancel" id="mCancel" style="flex:1;">Close</button></div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+
+  document.querySelectorAll('[data-del-hist]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-del-hist');
+      cat.expenses = cat.expenses.filter(e=>e.id!==id);
+      saveState(true);
+      closeModal();
+      render();
+      openCategoryHistoryModal(catId);
+    });
+  });
+
+  document.querySelectorAll('[data-edit-hist]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-edit-hist');
+      const exp = cat.expenses.find(e=>e.id===id);
+      const formHolder = document.getElementById('histEditForm-'+id);
+      if(formHolder.innerHTML){ formHolder.innerHTML=''; return; }
+      formHolder.innerHTML = `
+        <div class="history-edit-form">
+          <input type="number" step="0.01" id="hAmt-${id}" value="${exp.amount}" style="max-width:90px;">
+          <input type="text" id="hNote-${id}" value="${escapeHtml(exp.note||'')}" placeholder="Note">
+          <input type="date" id="hDate-${id}" value="${exp.date}" style="max-width:150px;">
+          <button class="pill-btn primary" id="hSave-${id}">Save</button>
+        </div>
+      `;
+      document.getElementById('hSave-'+id).addEventListener('click', ()=>{
+        const amt = parseFloat(document.getElementById('hAmt-'+id).value);
+        if(isNaN(amt) || amt<=0){ flashToast('Enter an amount'); return; }
+        exp.amount = amt;
+        exp.note = document.getElementById('hNote-'+id).value.trim();
+        exp.date = document.getElementById('hDate-'+id).value || exp.date;
+        saveState(true);
+        closeModal();
+        render();
+        openCategoryHistoryModal(catId);
+      });
+    });
+  });
+}
+
+/* ============================= PAYDAYS MODAL ============================= */
+function openPaydaysModal(){
+  const p = activeProfile();
+  const sorted = [...p.paydays].sort((a,b)=>a.date.localeCompare(b.date));
+  openModal(`
+    <h3>💰 Paydays</h3>
+    <div id="paydaysList">
+      ${sorted.length ? sorted.map(pd=>`
+        <div class="list-card">
+          <div class="info">
+            <div class="name">${escapeHtml(pd.label || 'Payday')}</div>
+            <div class="meta">${fmtDate(pd.date)}${pd.recurring!=='none' ? ' · repeats '+pd.recurring : ''}</div>
+          </div>
+          <div class="right">
+            <div class="amt" style="color:var(--mint-deep)">+${fmt(pd.amount)}</div>
+            <button class="icon-btn" data-del-payday="${pd.id}">🗑️</button>
+          </div>
+        </div>
+      `).join('') : `<div class="empty"><span class="big">💰</span>No paydays added yet.</div>`}
+    </div>
+    <div class="add-card" id="addPaydayBtn">+ Add a payday</div>
+    <div class="modal-actions"><button class="cancel" id="mCancel" style="flex:1;">Close</button></div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('addPaydayBtn').addEventListener('click', openAddPaydayModal);
+  document.querySelectorAll('[data-del-payday]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-del-payday');
+      activeProfile().paydays = activeProfile().paydays.filter(x=>x.id!==id);
+      saveState(true);
+      render();
+      openPaydaysModal();
+    });
+  });
+}
+function openAddPaydayModal(){
+  openModal(`
+    <h3>Add a payday</h3>
+    <div class="modal-row"><label>Label</label><input type="text" id="pdLabel" placeholder="e.g. Paycheck, Side gig" maxlength="30"></div>
+    <div class="modal-row"><label>Amount</label><input type="number" step="0.01" id="pdAmount" placeholder="0.00"></div>
+    <div class="modal-row"><label>Date</label><input type="date" id="pdDate" value="${todayISO()}"></div>
+    <div class="modal-row">
+      <label>Repeats</label>
+      <select id="pdRecurring">
+        <option value="none">Just once</option>
+        <option value="weekly">Weekly</option>
+        <option value="biweekly">Every 2 weeks</option>
+        <option value="monthly">Monthly</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Add</button>
+    </div>
+  `);
+  document.getElementById('mCancel').onclick = openPaydaysModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const amt = parseFloat(document.getElementById('pdAmount').value);
+    if(isNaN(amt) || amt<=0){ flashToast('Enter an amount'); return; }
+    const label = document.getElementById('pdLabel').value.trim();
+    const date = document.getElementById('pdDate').value || todayISO();
+    const recurring = document.getElementById('pdRecurring').value;
+    activeProfile().paydays.push({id:uid(), label, amount:amt, date, recurring});
+    saveState(true);
+    render();
+    openPaydaysModal();
+  };
+}
+
+/* ============================= SUBSCRIPTIONS SECTION ============================= */
+function renderSubsSection(){
+  const el = document.getElementById('section-subs');
+  const p = activeProfile();
+  const sorted = [...p.subscriptions].sort((a,b)=> (a.billingDate||'').localeCompare(b.billingDate||''));
+  const monthlyTotal = p.subscriptions.reduce((s,x)=> s + (x.cycle==='yearly' ? (Number(x.amount)||0)/12 : (Number(x.amount)||0)), 0);
+  el.innerHTML = `
+    <h2 class="section-title">Subscriptions</h2>
+    <div class="totals-strip"><span>Monthly total</span><b>${fmt(monthlyTotal)}</b></div>
+    ${sorted.length ? sorted.map(s=>`
+      <div class="list-card">
+        <div class="info">
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="meta">${s.billingDate ? fmtDate(s.billingDate) : 'No date set'} · <span class="badge">${s.cycle}</span></div>
+        </div>
+        <div class="right">
+          <div class="amt">${fmt(s.amount)}</div>
+          <button class="icon-btn" data-del-sub="${s.id}">🗑️</button>
+        </div>
+      </div>
+    `).join('') : `<div class="empty"><span class="big">🔁</span>No subscriptions tracked yet.</div>`}
+    <div class="add-card" id="addSubBtn">+ Add a subscription</div>
+  `;
+  document.getElementById('addSubBtn').addEventListener('click', openAddSubModal);
+  el.querySelectorAll('[data-del-sub]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-del-sub');
+      activeProfile().subscriptions = activeProfile().subscriptions.filter(x=>x.id!==id);
+      saveState(true); render();
+    });
+  });
+}
+function openAddSubModal(){
+  openModal(`
+    <h3>Add a subscription</h3>
+    <div class="modal-row"><label>Name</label><input type="text" id="subName" placeholder="e.g. Spotify, Netflix" maxlength="30"></div>
+    <div class="modal-row"><label>Amount</label><input type="number" step="0.01" id="subAmount" placeholder="0.00"></div>
+    <div class="modal-row"><label>Next billing date</label><input type="date" id="subDate" value="${todayISO()}"></div>
+    <div class="modal-row">
+      <label>Billing cycle</label>
+      <select id="subCycle">
+        <option value="monthly">Monthly</option>
+        <option value="yearly">Yearly</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Add</button>
+    </div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const nameInput = document.getElementById('subName');
+    const name = nameInput.value.trim();
+    if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
+    const amt = parseFloat(document.getElementById('subAmount').value)||0;
+    const billingDate = document.getElementById('subDate').value;
+    const cycle = document.getElementById('subCycle').value;
+    activeProfile().subscriptions.push({id:uid(), name, amount:amt, billingDate, cycle});
+    closeModal(); saveState(true); render();
+  };
+}
+
+/* ============================= BILLS SECTION ============================= */
+function renderBillsSection(){
+  const el = document.getElementById('section-bills');
+  const p = activeProfile();
+  const sorted = [...p.bills].sort((a,b)=> (a.dueDate||'').localeCompare(b.dueDate||''));
+  const unpaidTotal = p.bills.filter(b=>!b.paid).reduce((s,b)=>s+(Number(b.amount)||0),0);
+  el.innerHTML = `
+    <h2 class="section-title">Bills</h2>
+    <div class="totals-strip"><span>Unpaid total</span><b>${fmt(unpaidTotal)}</b></div>
+    ${sorted.length ? sorted.map(b=>`
+      <div class="list-card">
+        <div class="checkbox ${b.paid?'checked':''}" data-toggle-bill="${b.id}">${b.paid?'✓':''}</div>
+        <div class="info" style="flex:1;">
+          <div class="name" style="${b.paid?'text-decoration:line-through;opacity:.55;':''}">${escapeHtml(b.name)}</div>
+          <div class="meta">Due ${b.dueDate ? fmtDate(b.dueDate) : '—'}</div>
+        </div>
+        <div class="right">
+          <div class="amt" style="${b.paid?'opacity:.5;':''}">${fmt(b.amount)}</div>
+          <button class="icon-btn" data-del-bill="${b.id}">🗑️</button>
+        </div>
+      </div>
+    `).join('') : `<div class="empty"><span class="big">🧾</span>No bills tracked yet.</div>`}
+    <div class="add-card" id="addBillBtn">+ Add a bill</div>
+  `;
+  document.getElementById('addBillBtn').addEventListener('click', openAddBillModal);
+  el.querySelectorAll('[data-toggle-bill]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-toggle-bill');
+      const bill = activeProfile().bills.find(b=>b.id===id);
+      bill.paid = !bill.paid;
+      saveState(true); render();
+    });
+  });
+  el.querySelectorAll('[data-del-bill]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-del-bill');
+      activeProfile().bills = activeProfile().bills.filter(x=>x.id!==id);
+      saveState(true); render();
+    });
+  });
+}
+function openAddBillModal(){
+  openModal(`
+    <h3>Add a bill</h3>
+    <div class="modal-row"><label>Name</label><input type="text" id="billName" placeholder="e.g. Electric, Internet, Rent" maxlength="30"></div>
+    <div class="modal-row"><label>Amount</label><input type="number" step="0.01" id="billAmount" placeholder="0.00"></div>
+    <div class="modal-row"><label>Due date</label><input type="date" id="billDate" value="${todayISO()}"></div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Add</button>
+    </div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const nameInput = document.getElementById('billName');
+    const name = nameInput.value.trim();
+    if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
+    const amt = parseFloat(document.getElementById('billAmount').value)||0;
+    const dueDate = document.getElementById('billDate').value;
+    activeProfile().bills.push({id:uid(), name, amount:amt, dueDate, paid:false});
+    closeModal(); saveState(true); render();
+  };
+}
+
+/* ============================= MODAL ============================= */
+function openModal(html){
+  document.getElementById('modalSheet').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modalBackdrop').classList.remove('show');
+}
+document.getElementById('modalBackdrop').addEventListener('click', (e)=>{
+  if(e.target.id === 'modalBackdrop') closeModal();
+});
+
+/* ============================= UTIL ============================= */
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ============================= INIT ============================= */
+initAuth();
+</script>
+</body>
+</html>
