@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Budget Buddy</title>
+<title>Maneki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <style>
@@ -1428,6 +1428,7 @@ function render(){
   const p = activeProfile();
   const u = activeUser();
   applyTheme(u.theme || 'default');
+  if(normalizeSubscriptions(p)) saveState(false);
   const range = getPeriodRange(p.periodType, p.periodOffset);
 
   let totalSpent = 0;
@@ -1446,7 +1447,7 @@ function render(){
 
   app.innerHTML = `
     <div class="app-header">
-      <div class="app-title"><span class="mark">🐷</span> Budget Buddy</div>
+      <div class="app-title"><span class="mark">🐷</span> Maneki</div>
       <div class="header-actions">
         <div class="user-menu-wrap" id="userMenuWrap">
           <button class="user-menu-btn" id="userMenuBtn">
@@ -1558,6 +1559,33 @@ function getPeriodExtras(range){
   }
   const total = subs.reduce((s,x)=>s+(Number(x.amount)||0),0) + bills.reduce((s,x)=>s+(Number(x.amount)||0),0);
   return {subs, bills, total};
+}
+
+/* ---------- keep subscription "next billing date" rolled forward ---------- */
+function addMonthsClamped(date, months){
+  const day = date.getDate();
+  const d = new Date(date.getFullYear(), date.getMonth()+months, 1);
+  const lastDay = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  d.setDate(Math.min(day, lastDay));
+  return d;
+}
+function normalizeSubscriptions(profile){
+  const today = new Date(); today.setHours(0,0,0,0);
+  let changed = false;
+  (profile.subscriptions||[]).forEach(s=>{
+    if(!s.billingDate) return;
+    let d = new Date(s.billingDate+'T00:00:00');
+    if(isNaN(d.getTime()) || d >= today) return;
+    let guard = 0;
+    while(d < today && guard < 2000){
+      if(s.cycle === 'yearly') d.setFullYear(d.getFullYear()+1);
+      else d = addMonthsClamped(d, 1);
+      guard++;
+    }
+    s.billingDate = isoOf(d);
+    changed = true;
+  });
+  return changed;
 }
 
 function getNextPayday(){
@@ -1864,6 +1892,18 @@ function openSettingsModal(){
         </div>
       `).join('')}
     </div>
+
+    <div class="breakdown-section-label">Backup</div>
+    <p style="font-size:12px;color:var(--ink-soft);font-weight:700;margin:0 0 8px;">Exports everyone's budgets on this account into one file you can keep safe or move to another device.</p>
+    <div class="modal-actions" style="margin-top:0;">
+      <button class="cancel" id="exportBtn" style="flex:1;">⬇️ Export backup</button>
+      <button class="cancel" id="importBtn" style="flex:1;">⬆️ Import backup</button>
+    </div>
+    <input type="file" accept="application/json" id="importFileInput" style="display:none;">
+
+    <div class="breakdown-section-label">Password</div>
+    <button class="cancel" id="changePasswordBtn" style="width:100%;">🔒 Change password</button>
+
     <div class="modal-actions"><button class="cancel" id="mCancel" style="flex:1;">Done</button></div>
   `);
   document.getElementById('mCancel').onclick = closeModal;
@@ -1877,6 +1917,116 @@ function openSettingsModal(){
       saveState(true);
     });
   });
+  document.getElementById('exportBtn').addEventListener('click', exportBackup);
+  document.getElementById('importBtn').addEventListener('click', ()=>{
+    document.getElementById('importFileInput').click();
+  });
+  document.getElementById('importFileInput').addEventListener('change', handleImportFile);
+  document.getElementById('changePasswordBtn').addEventListener('click', openChangePasswordModal);
+}
+
+/* ---------- backup: export / import ---------- */
+function exportBackup(){
+  try{
+    const dataStr = JSON.stringify(state, null, 2);
+    const blob = new Blob([dataStr], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `maneki-backup-${todayISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    flashToast('Exported ✓');
+  }catch(e){
+    flashToast('Could not export — try again');
+  }
+}
+function handleImportFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt)=>{
+    let parsed;
+    try{
+      parsed = JSON.parse(evt.target.result);
+    }catch(err){
+      flashToast('Could not read that file');
+      return;
+    }
+    if(!parsed || !Array.isArray(parsed.users) || !parsed.profiles){
+      flashToast("That doesn't look like a Maneki backup");
+      return;
+    }
+    openModal(`
+      <h3>Replace all data?</h3>
+      <p style="font-size:13px;color:var(--ink-soft);">Importing will overwrite every person's budget currently saved here with what's in this backup. This can't be undone.</p>
+      <div class="modal-actions">
+        <button class="cancel" id="mCancel">Cancel</button>
+        <button class="confirm" style="background:var(--coral-deep)" id="mConfirm">Replace</button>
+      </div>
+    `);
+    document.getElementById('mCancel').onclick = closeModal;
+    document.getElementById('mConfirm').onclick = ()=>{
+      Object.keys(parsed.profiles).forEach(id=>{
+        parsed.profiles[id] = Object.assign(defaultProfile(), parsed.profiles[id]);
+      });
+      parsed.users.forEach(u=>{ if(!u.theme) u.theme = 'default'; });
+      if(!parsed.users.find(u=>u.id===parsed.activeUserId)){
+        parsed.activeUserId = parsed.users[0] ? parsed.users[0].id : null;
+      }
+      if(!parsed.activeTab) parsed.activeTab = 'budget';
+      state = parsed;
+      closeModal();
+      saveState(true);
+      render();
+    };
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ---------- change password ---------- */
+function openChangePasswordModal(){
+  openModal(`
+    <h3>Change password</h3>
+    <div class="modal-row"><label>Current password</label><input type="password" id="curPass"></div>
+    <div class="modal-row"><label>New password</label><input type="password" id="newPass2"></div>
+    <div class="modal-row"><label>Confirm new password</label><input type="password" id="newPass2Confirm"></div>
+    <div class="lock-error" id="pwError"></div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Update</button>
+    </div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mConfirm').onclick = async ()=>{
+    const err = document.getElementById('pwError');
+    const cur = document.getElementById('curPass').value;
+    const n1 = document.getElementById('newPass2').value;
+    const n2 = document.getElementById('newPass2Confirm').value;
+    if(!cur){ err.textContent = 'Enter your current password.'; return; }
+    if(!n1 || n1.length < 4){ err.textContent = 'New password must be at least 4 characters.'; return; }
+    if(n1 !== n2){ err.textContent = "New passwords don't match."; return; }
+    err.textContent = '';
+    try{
+      const raw = await storageGetRaw(VAULT_KEY);
+      const vault = JSON.parse(raw);
+      const testKey = await deriveKey(cur, vault.salt);
+      await decryptJson(testKey, vault.iv, vault.cipher); // throws if current password is wrong
+      const newSalt = randomSaltB64();
+      const newKey = await deriveKey(n1, newSalt);
+      const {iv, cipher} = await encryptJson(newKey, state);
+      await storageSetRaw(VAULT_KEY, JSON.stringify({salt:newSalt, iv, cipher}));
+      cryptoKey = newKey;
+      cachedSalt = newSalt;
+      closeModal();
+      flashToast('Password updated ✓');
+    }catch(e){
+      err.textContent = 'Current password is incorrect.';
+    }
+  };
 }
 
 /* ---------- balance edit ---------- */
@@ -2107,7 +2257,7 @@ function renderBudgetSection(range){
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${over?'var(--coral-deep)':c.color}"></div></div>
         <div class="category-actions">
           <button class="pill-btn primary" data-add-expense="${c.id}">+ Log spend</button>
-          <button class="pill-btn ghost" data-edit-budget="${c.id}">Edit budget</button>
+          <button class="pill-btn ghost" data-edit-cat="${c.id}">Edit</button>
           <button class="pill-btn ghost" data-history="${c.id}">History</button>
           <button class="icon-btn" data-del-cat="${c.id}" style="margin-left:auto;">🗑️</button>
         </div>
@@ -2162,28 +2312,8 @@ function renderBudgetSection(range){
     });
   });
 
-  el.querySelectorAll('[data-edit-budget]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const catId = btn.getAttribute('data-edit-budget');
-      const cat = activeProfile().categories.find(c=>c.id===catId);
-      openModal(`
-        <h3>Edit budget — ${escapeHtml(cat.name)}</h3>
-        <div class="modal-row">
-          <label>Ideal budget for this category</label>
-          <input type="number" step="0.01" id="editBudgetInput" value="${cat.budget}">
-        </div>
-        <div class="modal-actions">
-          <button class="cancel" id="mCancel">Cancel</button>
-          <button class="confirm" id="mConfirm">Save</button>
-        </div>
-      `);
-      document.getElementById('mCancel').onclick = closeModal;
-      document.getElementById('mConfirm').onclick = ()=>{
-        const val = parseFloat(document.getElementById('editBudgetInput').value);
-        cat.budget = isNaN(val) ? 0 : val;
-        closeModal(); saveState(true); render();
-      };
-    });
+  el.querySelectorAll('[data-edit-cat]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openEditCategoryModal(btn.getAttribute('data-edit-cat')));
   });
 
   el.querySelectorAll('[data-del-cat]').forEach(btn=>{
@@ -2308,6 +2438,57 @@ function openAddCategoryModal(){
     if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
     const budget = parseFloat(document.getElementById('catBudget').value)||0;
     activeProfile().categories.push({id:uid(), name, budget, color:chosenColor, icon:chosenIcon, expenses:[]});
+    closeModal(); saveState(true); render();
+  };
+}
+
+function openEditCategoryModal(catId){
+  const cat = activeProfile().categories.find(c=>c.id===catId);
+  if(!cat) return;
+  let chosenColor = cat.color;
+  let chosenIcon = cat.icon || '🗂️';
+  openModal(`
+    <h3>Edit category</h3>
+    <div class="modal-row">
+      <label>Name</label>
+      <input type="text" id="catName" value="${escapeHtml(cat.name)}" maxlength="30">
+    </div>
+    <div class="modal-row">
+      <label>Ideal budget</label>
+      <input type="number" step="0.01" id="catBudget" value="${cat.budget}">
+    </div>
+    <div class="modal-row">
+      <label>Icon</label>
+      ${buildEmojiPickerHtml('editCatIconPicker', chosenIcon)}
+    </div>
+    <div class="modal-row">
+      <label>Color (used for the progress bar)</label>
+      <div class="swatch-row" id="catColorRow">
+        ${COLOR_CHOICES.map(c=>`<div class="swatch ${c===chosenColor?'selected':''}" style="background:${c}" data-color="${c}"></div>`).join('')}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Save</button>
+    </div>
+  `);
+  wireEmojiPicker('editCatIconPicker', (em)=>{ chosenIcon = em; });
+  document.getElementById('catColorRow').addEventListener('click', e=>{
+    const opt = e.target.closest('[data-color]');
+    if(!opt) return;
+    chosenColor = opt.getAttribute('data-color');
+    document.querySelectorAll('#catColorRow .swatch').forEach(x=>x.classList.remove('selected'));
+    opt.classList.add('selected');
+  });
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const nameInput = document.getElementById('catName');
+    const name = nameInput.value.trim();
+    if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
+    cat.name = name;
+    cat.budget = parseFloat(document.getElementById('catBudget').value)||0;
+    cat.icon = chosenIcon;
+    cat.color = chosenColor;
     closeModal(); saveState(true); render();
   };
 }
@@ -2463,6 +2644,7 @@ function renderSubsSection(){
         </div>
         <div class="right">
           <div class="amt">${fmt(s.amount)}</div>
+          <button class="icon-btn" data-edit-sub="${s.id}">✎</button>
           <button class="icon-btn" data-del-sub="${s.id}">🗑️</button>
         </div>
       </div>
@@ -2470,6 +2652,9 @@ function renderSubsSection(){
     <div class="add-card" id="addSubBtn">+ Add a subscription</div>
   `;
   document.getElementById('addSubBtn').addEventListener('click', openAddSubModal);
+  el.querySelectorAll('[data-edit-sub]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openEditSubModal(btn.getAttribute('data-edit-sub')));
+  });
   el.querySelectorAll('[data-del-sub]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const id = btn.getAttribute('data-del-sub');
@@ -2508,6 +2693,38 @@ function openAddSubModal(){
     closeModal(); saveState(true); render();
   };
 }
+function openEditSubModal(subId){
+  const sub = activeProfile().subscriptions.find(s=>s.id===subId);
+  if(!sub) return;
+  openModal(`
+    <h3>Edit subscription</h3>
+    <div class="modal-row"><label>Name</label><input type="text" id="subName" value="${escapeHtml(sub.name)}" maxlength="30"></div>
+    <div class="modal-row"><label>Amount</label><input type="number" step="0.01" id="subAmount" value="${sub.amount}"></div>
+    <div class="modal-row"><label>Next billing date</label><input type="date" id="subDate" value="${sub.billingDate||todayISO()}"></div>
+    <div class="modal-row">
+      <label>Billing cycle</label>
+      <select id="subCycle">
+        <option value="monthly" ${sub.cycle==='monthly'?'selected':''}>Monthly</option>
+        <option value="yearly" ${sub.cycle==='yearly'?'selected':''}>Yearly</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Save</button>
+    </div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const nameInput = document.getElementById('subName');
+    const name = nameInput.value.trim();
+    if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
+    sub.name = name;
+    sub.amount = parseFloat(document.getElementById('subAmount').value)||0;
+    sub.billingDate = document.getElementById('subDate').value;
+    sub.cycle = document.getElementById('subCycle').value;
+    closeModal(); saveState(true); render();
+  };
+}
 
 /* ============================= BILLS SECTION ============================= */
 function renderBillsSection(){
@@ -2527,6 +2744,7 @@ function renderBillsSection(){
         </div>
         <div class="right">
           <div class="amt" style="${b.paid?'opacity:.5;':''}">${fmt(b.amount)}</div>
+          <button class="icon-btn" data-edit-bill="${b.id}">✎</button>
           <button class="icon-btn" data-del-bill="${b.id}">🗑️</button>
         </div>
       </div>
@@ -2541,6 +2759,9 @@ function renderBillsSection(){
       bill.paid = !bill.paid;
       saveState(true); render();
     });
+  });
+  el.querySelectorAll('[data-edit-bill]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openEditBillModal(btn.getAttribute('data-edit-bill')));
   });
   el.querySelectorAll('[data-del-bill]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -2569,6 +2790,30 @@ function openAddBillModal(){
     const amt = parseFloat(document.getElementById('billAmount').value)||0;
     const dueDate = document.getElementById('billDate').value;
     activeProfile().bills.push({id:uid(), name, amount:amt, dueDate, paid:false});
+    closeModal(); saveState(true); render();
+  };
+}
+function openEditBillModal(billId){
+  const bill = activeProfile().bills.find(b=>b.id===billId);
+  if(!bill) return;
+  openModal(`
+    <h3>Edit bill</h3>
+    <div class="modal-row"><label>Name</label><input type="text" id="billName" value="${escapeHtml(bill.name)}" maxlength="30"></div>
+    <div class="modal-row"><label>Amount</label><input type="number" step="0.01" id="billAmount" value="${bill.amount}"></div>
+    <div class="modal-row"><label>Due date</label><input type="date" id="billDate" value="${bill.dueDate||todayISO()}"></div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Save</button>
+    </div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const nameInput = document.getElementById('billName');
+    const name = nameInput.value.trim();
+    if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
+    bill.name = name;
+    bill.amount = parseFloat(document.getElementById('billAmount').value)||0;
+    bill.dueDate = document.getElementById('billDate').value;
     closeModal(); saveState(true); render();
   };
 }
