@@ -32,6 +32,8 @@
     --radius-sm: 12px;
     --accent-strong:#4B3B4F;
     --input-bg:#FFFFFF;
+    --warning:#C98A00;
+    --warning-ring:#FFC94D;
   }
 
   [data-theme="light"]{
@@ -52,6 +54,8 @@
     --coral-deep:#F08A8A;
     --accent-strong:#33303A;
     --input-bg:#FFFFFF;
+    --warning:#C98A00;
+    --warning-ring:#FFC94D;
     --shadow: 0 8px 20px rgba(120,120,150,0.10);
     --shadow-sm: 0 4px 10px rgba(120,120,150,0.08);
   }
@@ -73,6 +77,8 @@
     --coral-deep:#8A4A4A;
     --accent-strong:#6F5AC4;
     --input-bg:#3A2E44;
+    --warning:#F0C24B;
+    --warning-ring:#E8B93D;
     --shadow: 0 8px 24px rgba(0,0,0,0.35);
     --shadow-sm: 0 4px 12px rgba(0,0,0,0.28);
   }
@@ -566,20 +572,23 @@
     color:#fff;
   }
   .cal-chip.payday{background:var(--mint-deep); color:var(--ink);}
-  .cal-chip.sub{background:var(--lavender-deep); color:#fff;}
-  .cal-chip.bill{background:var(--coral-deep); color:#fff;}
   .cal-more{font-size:8px; font-weight:800; color:var(--ink-soft);}
   .day-modal-row{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
     padding:8px 0;
     border-bottom:1px solid var(--line);
     font-size:13.5px;
   }
   .day-modal-row:last-child{border-bottom:none;}
+  .day-modal-row-top{display:flex; align-items:center; justify-content:space-between;}
   .day-modal-row .dm-name{font-weight:800; display:flex; align-items:center; gap:6px;}
   .day-modal-row .dm-amt{font-weight:700; font-family:'Baloo 2', sans-serif;}
+  .day-modal-row .dm-note{
+    font-size:12px;
+    font-weight:700;
+    font-style:italic;
+    color:var(--ink-soft);
+    margin-top:3px;
+  }
 
   /* ---------- Emoji picker ---------- */
   .emoji-picker{
@@ -709,6 +718,16 @@
     font-weight:800;
   }
   .period-nav button:hover{background:var(--lavender);}
+  .period-nav button#periodToday.current-period{
+    width:auto;
+    border-radius:999px;
+    padding:0 12px;
+    background:var(--accent-strong);
+    color:#fff;
+    font-size:11px;
+    font-weight:800;
+    white-space:nowrap;
+  }
   .period-range{
     text-align:center;
     font-size:11px;
@@ -785,6 +804,15 @@
     gap:8px;
   }
   .category-dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;}
+  .color-dot{
+    display:inline-block;
+    width:10px;height:10px;
+    border-radius:50%;
+    margin-right:7px;
+    vertical-align:middle;
+    flex:0 0 auto;
+  }
+  .list-card .info .name{display:flex; align-items:center;}
   .category-amounts{
     font-size:13px;
     color:var(--ink-soft);
@@ -792,6 +820,14 @@
     text-align:right;
   }
   .category-amounts b{color:var(--ink);}
+  .category-note{
+    font-size:12px;
+    color:var(--ink-soft);
+    font-weight:700;
+    font-style:italic;
+    margin:-4px 0 8px;
+    line-height:1.35;
+  }
   .progress-track{
     height:9px;
     border-radius:999px;
@@ -896,6 +932,8 @@
     padding:12px 16px;
     margin-bottom:10px;
     box-shadow:var(--shadow-sm);
+  }
+  .list-card-row{
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -904,6 +942,14 @@
   .list-card .info{display:flex; flex-direction:column; gap:2px;}
   .list-card .info .name{font-weight:800; font-size:14.5px;}
   .list-card .info .meta{font-size:12px; color:var(--ink-soft); font-weight:700;}
+  .payday-note{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    font-weight:700;
+    font-style:italic;
+    margin-top:3px;
+    line-height:1.35;
+  }
   .list-card .amt{
     font-family:'Baloo 2', sans-serif;
     font-weight:700;
@@ -932,6 +978,54 @@
   }
   .checkbox.checked{background:var(--mint-deep); border-color:var(--mint-deep); color:#fff;}
 
+  .savings-block{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px dashed var(--line);
+  }
+  .savings-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--ink-soft);
+    margin:6px 0 8px;
+    gap:8px;
+  }
+  .savings-suggest{
+    font-size:12px;
+    font-weight:800;
+    color:var(--ink);
+    margin-bottom:8px;
+    line-height:1.4;
+  }
+  .savings-actions{display:flex; gap:8px; flex-wrap:wrap;}
+  .savings-toggle-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    font-size:13.5px;
+    font-weight:700;
+  }
+  .savings-toggle-row input[type="checkbox"]{width:auto; margin:0;}
+  .drag-handle{
+    cursor:grab;
+    font-size:16px;
+    color:var(--ink-soft);
+    padding:2px 2px;
+    touch-action:none;
+    flex:0 0 auto;
+    line-height:1;
+  }
+  .drag-handle:active{cursor:grabbing;}
+  .list-card[data-bill-card].dragging{opacity:0.5;}
+  .list-card.due-soon{box-shadow:0 0 0 2px var(--warning-ring), var(--shadow-sm);}
+  .list-card.overdue{box-shadow:0 0 0 2px var(--coral-deep), var(--shadow-sm);}
+  .due-warning{color:var(--warning); font-weight:800;}
+  .due-overdue{color:var(--coral-deep); font-weight:800;}
+
   .totals-strip{
     background:var(--cream-2);
     border-radius:var(--radius-md);
@@ -952,6 +1046,28 @@
     border:2px solid transparent;
   }
   .swatch.selected{border-color:var(--accent-strong);}
+  .color-wheel-btn{
+    width:24px;height:24px;
+    border-radius:50%;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    flex:0 0 auto;
+    background:conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+    border:2px solid transparent;
+    display:inline-flex;
+  }
+  .color-wheel-btn.selected{border-color:var(--accent-strong);}
+  .color-wheel-btn input[type="color"]{
+    position:absolute;
+    inset:-4px;
+    width:calc(100% + 8px);
+    height:calc(100% + 8px);
+    opacity:0;
+    cursor:pointer;
+    border:none;
+    padding:0;
+  }
   .emoji-row{display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;}
   .emoji-opt{
     width:32px;height:32px;border-radius:10px;background:var(--line);
@@ -978,6 +1094,15 @@
     z-index:50;
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+  .toast.urgent{background:var(--coral-deep); font-size:14px; padding:12px 22px;}
+
+  @keyframes shake-screen{
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-8px); }
+    40%, 60% { transform: translateX(8px); }
+  }
+  body.shake{ animation: shake-screen 0.5s cubic-bezier(.36,.07,.19,.97) both; }
 
   /* ---------- Floating calculator ---------- */
   .calc-fab{
@@ -1253,6 +1378,7 @@ let ui = {
   addingCategory: false,
   editingBalance: false,
 };
+let draggingBillId = null;
 
 function uid(){ return Math.random().toString(36).slice(2,10); }
 function todayISO(){ return new Date().toISOString().slice(0,10); }
@@ -1542,6 +1668,7 @@ function render(){
   const u = activeUser();
   applyTheme(u.theme || 'default');
   if(normalizeSubscriptions(p)) saveState(false);
+  if(normalizeBillPaidStatus(p)) saveState(false);
   showCalcFab();
   const range = getPeriodRange(p.periodType, p.periodOffset);
 
@@ -1558,10 +1685,11 @@ function render(){
   const leftAfterBudget = (Number(p.balance)||0) - totalBudgeted;
   const isGood = leftAfterBudget >= 0;
   const nextPayday = getNextPayday();
+  checkOverBudgetAlert(u.id, !isGood);
 
   app.innerHTML = `
     <div class="app-header">
-      <div class="app-title"><span class="mark">🐱</span> Maneki</div>
+      <div class="app-title"><span class="mark"><svg viewBox="0 0 64 64" width="24" height="24"><ellipse cx="31" cy="47" rx="15" ry="12" fill="#FFFFFF"/><path d="M45 32 Q52 34 51 42 Q50 48 44 47 Q40 46 40 40 Q40 34 45 32 Z" fill="#FFFFFF"/><circle cx="30" cy="26" r="13.5" fill="#FFFFFF"/><path d="M19 17 L14 6 L27 12 Z" fill="#FFFFFF"/><path d="M41 17 L46 6 L33 12 Z" fill="#FFFFFF"/><path d="M21 15 L18.5 9 L25 12.5 Z" fill="#F6C9D6"/><path d="M39 15 L41.5 9 L35 12.5 Z" fill="#F6C9D6"/><circle cx="25.5" cy="25" r="1.7" fill="#4B3B4F"/><circle cx="34.5" cy="25" r="1.7" fill="#4B3B4F"/><path d="M28.5 29 Q30 30.5 31.5 29" stroke="#4B3B4F" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M30 27 L28.7 28.3 L31.3 28.3 Z" fill="#F49C9C"/><path d="M21 34 Q30 39 39 34" stroke="#EC7A7A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="37.5" r="2.8" fill="#FFC488"/></svg></span> Maneki</div>
       <div class="header-actions">
         <div class="user-menu-wrap" id="userMenuWrap">
           <button class="user-menu-btn" id="userMenuBtn">
@@ -1622,7 +1750,7 @@ function render(){
       </div>
       <div class="period-nav">
         <button id="periodPrev">‹</button>
-        <button id="periodToday">•</button>
+        <button id="periodToday" class="${(p.periodType==='week' && p.periodOffset===0) ? 'current-period' : ''}">${(p.periodType==='week' && p.periodOffset===0) ? 'this week' : '•'}</button>
         <button id="periodNext">›</button>
       </div>
     </div>
@@ -1658,6 +1786,29 @@ function applyTheme(theme){
   document.documentElement.setAttribute('data-theme', theme || 'default');
 }
 
+/* ---------- over-budget shake alert ---------- */
+let overBudgetShownFor = {};
+function checkOverBudgetAlert(userId, isOver){
+  const wasOver = overBudgetShownFor[userId];
+  if(isOver && wasOver !== true){
+    triggerOverBudgetAlert();
+  }
+  overBudgetShownFor[userId] = isOver;
+}
+function triggerOverBudgetAlert(){
+  document.body.classList.remove('shake');
+  void document.body.offsetWidth; // restart animation if it's mid-way
+  document.body.classList.add('shake');
+  setTimeout(()=> document.body.classList.remove('shake'), 550);
+
+  const t = document.getElementById('toast');
+  t.textContent = "😱 You're over budget!";
+  t.classList.add('show','urgent');
+  clearTimeout(overBudgetToastTimeout);
+  overBudgetToastTimeout = setTimeout(()=>{ t.classList.remove('show','urgent'); }, 2200);
+}
+let overBudgetToastTimeout = null;
+
 /* ---------- period extras: subscriptions & bills due within the current period ---------- */
 function getPeriodExtras(range){
   const p = activeProfile();
@@ -1669,7 +1820,7 @@ function getPeriodExtras(range){
     const evs = eventsOnDate(y,m,d);
     evs.forEach(e=>{
       if(e.type==='sub') subs.push({...e, date: isoOf(cursor)});
-      if(e.type==='bill') bills.push({...e, date: isoOf(cursor)});
+      if(e.type==='bill' && !e.paid) bills.push({...e, date: isoOf(cursor)});
     });
     cursor.setDate(cursor.getDate()+1);
   }
@@ -1700,6 +1851,23 @@ function normalizeSubscriptions(profile){
     }
     s.billingDate = isoOf(d);
     changed = true;
+  });
+  return changed;
+}
+
+function currentMonthKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function normalizeBillPaidStatus(profile){
+  const thisMonth = currentMonthKey();
+  let changed = false;
+  (profile.bills||[]).forEach(b=>{
+    if(b.paid && b.recurring && b.recurring !== 'none' && b.paidMonthKey !== thisMonth){
+      b.paid = false;
+      b.paidMonthKey = null;
+      changed = true;
+    }
   });
   return changed;
 }
@@ -1891,9 +2059,7 @@ function openAddUserModal(){
     </div>
     <div class="modal-row">
       <label>Pick a color</label>
-      <div class="swatch-row" id="colorRow">
-        ${COLOR_CHOICES.map(c=>`<div class="swatch ${c===chosenColor?'selected':''}" style="background:${c}" data-color="${c}"></div>`).join('')}
-      </div>
+      ${buildColorPickerHtml('newUserColor', chosenColor)}
     </div>
     <div class="modal-actions">
       <button class="cancel" id="mCancel">Cancel</button>
@@ -1907,13 +2073,7 @@ function openAddUserModal(){
     document.querySelectorAll('#emojiRow .emoji-opt').forEach(x=>x.classList.remove('selected'));
     opt.classList.add('selected');
   });
-  document.getElementById('colorRow').addEventListener('click', e=>{
-    const opt = e.target.closest('[data-color]');
-    if(!opt) return;
-    chosenColor = opt.getAttribute('data-color');
-    document.querySelectorAll('#colorRow .swatch').forEach(x=>x.classList.remove('selected'));
-    opt.classList.add('selected');
-  });
+  wireColorPicker('newUserColor', (color)=>{ chosenColor = color; });
   document.getElementById('mCancel').onclick = closeModal;
   document.getElementById('mConfirm').onclick = ()=>{
     const nameInput = document.getElementById('newUserName');
@@ -1948,9 +2108,7 @@ function openEditUserModal(userId){
     </div>
     <div class="modal-row">
       <label>Color</label>
-      <div class="swatch-row" id="colorRow">
-        ${COLOR_CHOICES.map(c=>`<div class="swatch ${c===chosenColor?'selected':''}" style="background:${c}" data-color="${c}"></div>`).join('')}
-      </div>
+      ${buildColorPickerHtml('editUserColor', chosenColor)}
     </div>
     <div class="modal-actions">
       <button class="cancel" id="mCancel">Cancel</button>
@@ -1964,13 +2122,7 @@ function openEditUserModal(userId){
     document.querySelectorAll('#emojiRow .emoji-opt').forEach(x=>x.classList.remove('selected'));
     opt.classList.add('selected');
   });
-  document.getElementById('colorRow').addEventListener('click', e=>{
-    const opt = e.target.closest('[data-color]');
-    if(!opt) return;
-    chosenColor = opt.getAttribute('data-color');
-    document.querySelectorAll('#colorRow .swatch').forEach(x=>x.classList.remove('selected'));
-    opt.classList.add('selected');
-  });
+  wireColorPicker('editUserColor', (color)=>{ chosenColor = color; });
   document.getElementById('mCancel').onclick = closeModal;
   document.getElementById('mConfirm').onclick = ()=>{
     const nameInput = document.getElementById('editUserName');
@@ -2221,7 +2373,7 @@ function eventsOnDate(y,m,d){
     else if(pd.recurring==='weekly') match = diffDays % 7 === 0;
     else if(pd.recurring==='biweekly') match = diffDays % 14 === 0;
     else if(pd.recurring==='monthly') match = pdDate.getDate() === d || (pdDate.getDate() > daysInMonth(y,m) && d === daysInMonth(y,m));
-    if(match) events.push({type:'payday', label: pd.label || 'Payday', amount: pd.amount, id: pd.id});
+    if(match) events.push({type:'payday', label: pd.label || 'Payday', amount: pd.amount, id: pd.id, notes: pd.notes});
   });
 
   (p.subscriptions||[]).forEach(s=>{
@@ -2231,7 +2383,7 @@ function eventsOnDate(y,m,d){
     let match = false;
     if(s.cycle==='monthly') match = sd.getDate() === d || (sd.getDate() > daysInMonth(y,m) && d === daysInMonth(y,m));
     else if(s.cycle==='yearly') match = sd.getDate()===d && sd.getMonth()===m;
-    if(match) events.push({type:'sub', label: s.name, amount: s.amount, id: s.id});
+    if(match) events.push({type:'sub', label: s.name, amount: s.amount, id: s.id, color: s.color || '#D9CFF2'});
   });
 
   (p.bills||[]).forEach(b=>{
@@ -2251,7 +2403,7 @@ function eventsOnDate(y,m,d){
     } else if(rec==='yearly'){
       match = bd.getDate()===d && bd.getMonth()===m;
     }
-    if(match) events.push({type:'bill', label:b.name, amount:b.amount, id:b.id, paid:b.paid});
+    if(match) events.push({type:'bill', label:b.name, amount:b.amount, id:b.id, paid:b.paid, color: b.color || '#F49C9C'});
   });
 
   return events;
@@ -2310,7 +2462,10 @@ function renderCalendar(){
     return `
       <div class="cal-cell ${c.isToday?'today':''}" data-day="${c.day}">
         <div class="cal-daynum">${c.day}</div>
-        ${shown.map(e=>`<div class="cal-chip ${e.type==='payday'?'payday':e.type==='sub'?'sub':'bill'}">${e.type==='payday'?'💰':e.type==='sub'?'🔁':'🧾'} ${escapeHtml(e.label)}</div>`).join('')}
+        ${shown.map(e=>{
+          if(e.type==='payday') return `<div class="cal-chip payday">💰 ${escapeHtml(e.label)}</div>`;
+          return `<div class="cal-chip" style="background:${e.color}; color:#33303A;">${e.type==='sub'?'🔁':'🧾'} ${escapeHtml(e.label)}</div>`;
+        }).join('')}
         ${extra>0 ? `<div class="cal-more">+${extra} more</div>` : ''}
       </div>
     `;
@@ -2335,8 +2490,11 @@ function openDayModal(y,m,d){
     <h3>${dateLabel}</h3>
     ${evs.length ? evs.map(e=>`
       <div class="day-modal-row">
-        <span class="dm-name">${e.type==='payday'?'💰':e.type==='sub'?'🔁':'🧾'} ${escapeHtml(e.label)}</span>
-        <span class="dm-amt" style="color:${e.type==='payday'?'var(--mint-deep)':'var(--ink)'}">${e.type==='payday'?'+':''}${fmt(e.amount)}</span>
+        <div class="day-modal-row-top">
+          <span class="dm-name">${e.type!=='payday' ? `<span class="color-dot" style="background:${e.color}"></span>` : ''}${e.type==='payday'?'💰':e.type==='sub'?'🔁':'🧾'} ${escapeHtml(e.label)}</span>
+          <span class="dm-amt" style="color:${e.type==='payday'?'var(--mint-deep)':'var(--ink)'}">${e.type==='payday'?'+':''}${fmt(e.amount)}</span>
+        </div>
+        ${e.notes ? `<div class="dm-note">📝 ${escapeHtml(e.notes)}</div>` : ''}
       </div>
     `).join('') : `<div class="empty" style="padding:16px 0;">Nothing scheduled this day.</div>`}
     <div class="modal-actions"><button class="cancel" id="mCancel" style="flex:1;">Close</button></div>
@@ -2383,7 +2541,7 @@ function renderBudgetSection(range){
       </div>
     `;
     return `
-      <div class="category-card ${isGrid?'grid-tile':''}" data-cat="${c.id}" style="background:${c.color}; --ink:#33303A; --ink-soft:#7A7783; --line:rgba(51,48,58,0.16);">
+      <div class="category-card ${isGrid?'grid-tile':''}" data-cat="${c.id}" style="background:${c.color}; --ink:#33303A; --ink-soft:#7A7783; --line:rgba(51,48,58,0.16); cursor:pointer;">
         <div class="category-top">
           <div class="category-top-row">
             ${moveControls}
@@ -2391,6 +2549,7 @@ function renderBudgetSection(range){
           </div>
           <div class="category-amounts">${fmt(spent)} <span style="opacity:.6">of</span> <b>${fmt(budget)}</b></div>
         </div>
+        ${c.notes ? `<div class="category-note">${escapeHtml(c.notes)}</div>` : ''}
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${over?'var(--coral-deep)':'rgba(51,48,58,0.32)'}"></div></div>
         <div class="category-actions">
           <button class="pill-btn primary" data-add-expense="${c.id}">+ Log spend</button>
@@ -2453,6 +2612,13 @@ function renderBudgetSection(range){
     btn.addEventListener('click', ()=> openEditCategoryModal(btn.getAttribute('data-edit-cat')));
   });
 
+  el.querySelectorAll('.category-card').forEach(card=>{
+    card.addEventListener('click', (e)=>{
+      if(e.target.closest('button, input, select, .mini-form')) return;
+      openEditCategoryModal(card.getAttribute('data-cat'));
+    });
+  });
+
   el.querySelectorAll('[data-del-cat]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const catId = btn.getAttribute('data-del-cat');
@@ -2482,6 +2648,34 @@ function moveCategory(catId, direction){
   p.categories.splice(newIdx,0,item);
   saveState(true);
   render();
+}
+
+function buildColorPickerHtml(idPrefix, chosenColor){
+  return `
+    <div class="swatch-row" id="${idPrefix}-swatches">
+      ${COLOR_CHOICES.map(c=>`<div class="swatch ${c===chosenColor?'selected':''}" style="background:${c}" data-color="${c}"></div>`).join('')}
+      <label class="color-wheel-btn ${COLOR_CHOICES.includes(chosenColor)?'':'selected'}" id="${idPrefix}-wheel-label" title="Custom color">
+        <input type="color" id="${idPrefix}-wheel" value="${chosenColor}">
+      </label>
+    </div>
+  `;
+}
+function wireColorPicker(idPrefix, onChange){
+  document.getElementById(idPrefix+'-swatches').addEventListener('click', e=>{
+    const opt = e.target.closest('[data-color]');
+    if(!opt) return;
+    const color = opt.getAttribute('data-color');
+    document.querySelectorAll('#'+idPrefix+'-swatches .swatch').forEach(x=>x.classList.remove('selected'));
+    opt.classList.add('selected');
+    document.getElementById(idPrefix+'-wheel-label').classList.remove('selected');
+    document.getElementById(idPrefix+'-wheel').value = color;
+    onChange(color);
+  });
+  document.getElementById(idPrefix+'-wheel').addEventListener('input', e=>{
+    document.querySelectorAll('#'+idPrefix+'-swatches .swatch').forEach(x=>x.classList.remove('selected'));
+    document.getElementById(idPrefix+'-wheel-label').classList.add('selected');
+    onChange(e.target.value);
+  });
 }
 
 function buildEmojiPickerHtml(pickerId, selectedEmoji){
@@ -2546,14 +2740,16 @@ function openAddCategoryModal(){
       <input type="number" step="0.01" id="catBudget" placeholder="0.00">
     </div>
     <div class="modal-row">
+      <label>Notes (optional)</label>
+      <input type="text" id="catNotes" placeholder="e.g. Includes takeout, split with roommate" maxlength="120">
+    </div>
+    <div class="modal-row">
       <label>Icon</label>
       ${buildEmojiPickerHtml('catIconPicker', chosenIcon)}
     </div>
     <div class="modal-row">
-      <label>Color (used for the progress bar)</label>
-      <div class="swatch-row" id="catColorRow">
-        ${COLOR_CHOICES.map(c=>`<div class="swatch ${c===chosenColor?'selected':''}" style="background:${c}" data-color="${c}"></div>`).join('')}
-      </div>
+      <label>Color (used for the card background)</label>
+      ${buildColorPickerHtml('catColor', chosenColor)}
     </div>
     <div class="modal-actions">
       <button class="cancel" id="mCancel">Cancel</button>
@@ -2561,20 +2757,15 @@ function openAddCategoryModal(){
     </div>
   `);
   wireEmojiPicker('catIconPicker', (em)=>{ chosenIcon = em; });
-  document.getElementById('catColorRow').addEventListener('click', e=>{
-    const opt = e.target.closest('[data-color]');
-    if(!opt) return;
-    chosenColor = opt.getAttribute('data-color');
-    document.querySelectorAll('#catColorRow .swatch').forEach(x=>x.classList.remove('selected'));
-    opt.classList.add('selected');
-  });
+  wireColorPicker('catColor', (color)=>{ chosenColor = color; });
   document.getElementById('mCancel').onclick = closeModal;
   document.getElementById('mConfirm').onclick = ()=>{
     const nameInput = document.getElementById('catName');
     const name = nameInput.value.trim();
     if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
     const budget = parseFloat(document.getElementById('catBudget').value)||0;
-    activeProfile().categories.push({id:uid(), name, budget, color:chosenColor, icon:chosenIcon, expenses:[]});
+    const notes = document.getElementById('catNotes').value.trim();
+    activeProfile().categories.push({id:uid(), name, budget, notes, color:chosenColor, icon:chosenIcon, expenses:[]});
     closeModal(); saveState(true); render();
   };
 }
@@ -2585,7 +2776,7 @@ function openEditCategoryModal(catId){
   let chosenColor = cat.color;
   let chosenIcon = cat.icon || '🗂️';
   openModal(`
-    <h3>Edit category</h3>
+    <h3>Category settings</h3>
     <div class="modal-row">
       <label>Name</label>
       <input type="text" id="catName" value="${escapeHtml(cat.name)}" maxlength="30">
@@ -2595,14 +2786,16 @@ function openEditCategoryModal(catId){
       <input type="number" step="0.01" id="catBudget" value="${cat.budget}">
     </div>
     <div class="modal-row">
+      <label>Notes (optional)</label>
+      <input type="text" id="catNotes" value="${escapeHtml(cat.notes||'')}" placeholder="e.g. Includes takeout, split with roommate" maxlength="120">
+    </div>
+    <div class="modal-row">
       <label>Icon</label>
       ${buildEmojiPickerHtml('editCatIconPicker', chosenIcon)}
     </div>
     <div class="modal-row">
-      <label>Color (used for the progress bar)</label>
-      <div class="swatch-row" id="catColorRow">
-        ${COLOR_CHOICES.map(c=>`<div class="swatch ${c===chosenColor?'selected':''}" style="background:${c}" data-color="${c}"></div>`).join('')}
-      </div>
+      <label>Color (used for the card background)</label>
+      ${buildColorPickerHtml('editCatColor', chosenColor)}
     </div>
     <div class="modal-actions">
       <button class="cancel" id="mCancel">Cancel</button>
@@ -2610,13 +2803,7 @@ function openEditCategoryModal(catId){
     </div>
   `);
   wireEmojiPicker('editCatIconPicker', (em)=>{ chosenIcon = em; });
-  document.getElementById('catColorRow').addEventListener('click', e=>{
-    const opt = e.target.closest('[data-color]');
-    if(!opt) return;
-    chosenColor = opt.getAttribute('data-color');
-    document.querySelectorAll('#catColorRow .swatch').forEach(x=>x.classList.remove('selected'));
-    opt.classList.add('selected');
-  });
+  wireColorPicker('editCatColor', (color)=>{ chosenColor = color; });
   document.getElementById('mCancel').onclick = closeModal;
   document.getElementById('mConfirm').onclick = ()=>{
     const nameInput = document.getElementById('catName');
@@ -2624,6 +2811,7 @@ function openEditCategoryModal(catId){
     if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
     cat.name = name;
     cat.budget = parseFloat(document.getElementById('catBudget').value)||0;
+    cat.notes = document.getElementById('catNotes').value.trim();
     cat.icon = chosenIcon;
     cat.color = chosenColor;
     closeModal(); saveState(true); render();
@@ -2704,13 +2892,17 @@ function openPaydaysModal(){
     <div id="paydaysList">
       ${sorted.length ? sorted.map(pd=>`
         <div class="list-card">
-          <div class="info">
-            <div class="name">${escapeHtml(pd.label || 'Payday')}</div>
-            <div class="meta">${fmtDate(pd.date)}${pd.recurring!=='none' ? ' · repeats '+pd.recurring : ''}</div>
-          </div>
-          <div class="right">
-            <div class="amt" style="color:var(--mint-deep)">+${fmt(pd.amount)}</div>
-            <button class="icon-btn" data-del-payday="${pd.id}">🗑️</button>
+          <div class="list-card-row">
+            <div class="info">
+              <div class="name">${escapeHtml(pd.label || 'Payday')}</div>
+              <div class="meta">${fmtDate(pd.date)}${pd.recurring!=='none' ? ' · repeats '+pd.recurring : ''}</div>
+              ${pd.notes ? `<div class="payday-note">📝 ${escapeHtml(pd.notes)}</div>` : ''}
+            </div>
+            <div class="right">
+              <div class="amt" style="color:var(--mint-deep)">+${fmt(pd.amount)}</div>
+              <button class="icon-btn" data-edit-payday="${pd.id}">✎</button>
+              <button class="icon-btn" data-del-payday="${pd.id}">🗑️</button>
+            </div>
           </div>
         </div>
       `).join('') : `<div class="empty"><span class="big">💰</span>No paydays added yet.</div>`}
@@ -2720,6 +2912,9 @@ function openPaydaysModal(){
   `);
   document.getElementById('mCancel').onclick = closeModal;
   document.getElementById('addPaydayBtn').addEventListener('click', openAddPaydayModal);
+  document.querySelectorAll('[data-edit-payday]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openEditPaydayModal(btn.getAttribute('data-edit-payday')));
+  });
   document.querySelectorAll('[data-del-payday]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const id = btn.getAttribute('data-del-payday');
@@ -2745,6 +2940,7 @@ function openAddPaydayModal(){
         <option value="monthly">Monthly</option>
       </select>
     </div>
+    <div class="modal-row"><label>Notes (optional)</label><input type="text" id="pdNotes" placeholder="e.g. Don't forget to transfer to savings" maxlength="120"></div>
     <div class="modal-actions">
       <button class="cancel" id="mCancel">Cancel</button>
       <button class="confirm" id="mConfirm">Add</button>
@@ -2757,7 +2953,45 @@ function openAddPaydayModal(){
     const label = document.getElementById('pdLabel').value.trim();
     const date = document.getElementById('pdDate').value || todayISO();
     const recurring = document.getElementById('pdRecurring').value;
-    activeProfile().paydays.push({id:uid(), label, amount:amt, date, recurring});
+    const notes = document.getElementById('pdNotes').value.trim();
+    activeProfile().paydays.push({id:uid(), label, amount:amt, date, recurring, notes});
+    saveState(true);
+    render();
+    openPaydaysModal();
+  };
+}
+function openEditPaydayModal(paydayId){
+  const pd = activeProfile().paydays.find(x=>x.id===paydayId);
+  if(!pd) return;
+  openModal(`
+    <h3>Edit payday</h3>
+    <div class="modal-row"><label>Label</label><input type="text" id="pdLabel" value="${escapeHtml(pd.label||'')}" maxlength="30"></div>
+    <div class="modal-row"><label>Amount</label><input type="number" step="0.01" id="pdAmount" value="${pd.amount}"></div>
+    <div class="modal-row"><label>Date</label><input type="date" id="pdDate" value="${pd.date||todayISO()}"></div>
+    <div class="modal-row">
+      <label>Repeats</label>
+      <select id="pdRecurring">
+        <option value="none" ${pd.recurring==='none'?'selected':''}>Just once</option>
+        <option value="weekly" ${pd.recurring==='weekly'?'selected':''}>Weekly</option>
+        <option value="biweekly" ${pd.recurring==='biweekly'?'selected':''}>Every 2 weeks</option>
+        <option value="monthly" ${pd.recurring==='monthly'?'selected':''}>Monthly</option>
+      </select>
+    </div>
+    <div class="modal-row"><label>Notes (optional)</label><input type="text" id="pdNotes" value="${escapeHtml(pd.notes||'')}" placeholder="e.g. Don't forget to transfer to savings" maxlength="120"></div>
+    <div class="modal-actions">
+      <button class="cancel" id="mCancel">Cancel</button>
+      <button class="confirm" id="mConfirm">Save</button>
+    </div>
+  `);
+  document.getElementById('mCancel').onclick = openPaydaysModal;
+  document.getElementById('mConfirm').onclick = ()=>{
+    const amt = parseFloat(document.getElementById('pdAmount').value);
+    if(isNaN(amt) || amt<=0){ flashToast('Enter an amount'); return; }
+    pd.label = document.getElementById('pdLabel').value.trim();
+    pd.amount = amt;
+    pd.date = document.getElementById('pdDate').value || pd.date;
+    pd.recurring = document.getElementById('pdRecurring').value;
+    pd.notes = document.getElementById('pdNotes').value.trim();
     saveState(true);
     render();
     openPaydaysModal();
@@ -2775,14 +3009,16 @@ function renderSubsSection(){
     <div class="totals-strip"><span>Monthly total</span><b>${fmt(monthlyTotal)}</b></div>
     ${sorted.length ? sorted.map(s=>`
       <div class="list-card">
-        <div class="info">
-          <div class="name">${escapeHtml(s.name)}</div>
-          <div class="meta">${s.billingDate ? fmtDate(s.billingDate) : 'No date set'} · <span class="badge">${s.cycle}</span></div>
-        </div>
-        <div class="right">
-          <div class="amt">${fmt(s.amount)}</div>
-          <button class="icon-btn" data-edit-sub="${s.id}">✎</button>
-          <button class="icon-btn" data-del-sub="${s.id}">🗑️</button>
+        <div class="list-card-row">
+          <div class="info">
+            <div class="name"><span class="color-dot" style="background:${s.color||'#D9CFF2'}"></span>${escapeHtml(s.name)}</div>
+            <div class="meta">${s.billingDate ? fmtDate(s.billingDate) : 'No date set'} · <span class="badge">${s.cycle}</span></div>
+          </div>
+          <div class="right">
+            <div class="amt">${fmt(s.amount)}</div>
+            <button class="icon-btn" data-edit-sub="${s.id}">✎</button>
+            <button class="icon-btn" data-del-sub="${s.id}">🗑️</button>
+          </div>
         </div>
       </div>
     `).join('') : `<div class="empty"><span class="big">🔁</span>No subscriptions tracked yet.</div>`}
@@ -2801,6 +3037,7 @@ function renderSubsSection(){
   });
 }
 function openAddSubModal(){
+  let chosenColor = COLOR_CHOICES[activeProfile().subscriptions.length % COLOR_CHOICES.length];
   openModal(`
     <h3>Add a subscription</h3>
     <div class="modal-row"><label>Name</label><input type="text" id="subName" placeholder="e.g. Spotify, Netflix" maxlength="30"></div>
@@ -2813,11 +3050,16 @@ function openAddSubModal(){
         <option value="yearly">Yearly</option>
       </select>
     </div>
+    <div class="modal-row">
+      <label>Color (shows on the calendar)</label>
+      ${buildColorPickerHtml('subColor', chosenColor)}
+    </div>
     <div class="modal-actions">
       <button class="cancel" id="mCancel">Cancel</button>
       <button class="confirm" id="mConfirm">Add</button>
     </div>
   `);
+  wireColorPicker('subColor', (color)=>{ chosenColor = color; });
   document.getElementById('mCancel').onclick = closeModal;
   document.getElementById('mConfirm').onclick = ()=>{
     const nameInput = document.getElementById('subName');
@@ -2826,13 +3068,14 @@ function openAddSubModal(){
     const amt = parseFloat(document.getElementById('subAmount').value)||0;
     const billingDate = document.getElementById('subDate').value;
     const cycle = document.getElementById('subCycle').value;
-    activeProfile().subscriptions.push({id:uid(), name, amount:amt, billingDate, cycle});
+    activeProfile().subscriptions.push({id:uid(), name, amount:amt, billingDate, cycle, color:chosenColor});
     closeModal(); saveState(true); render();
   };
 }
 function openEditSubModal(subId){
   const sub = activeProfile().subscriptions.find(s=>s.id===subId);
   if(!sub) return;
+  let chosenColor = sub.color || COLOR_CHOICES[0];
   openModal(`
     <h3>Edit subscription</h3>
     <div class="modal-row"><label>Name</label><input type="text" id="subName" value="${escapeHtml(sub.name)}" maxlength="30"></div>
@@ -2845,11 +3088,16 @@ function openEditSubModal(subId){
         <option value="yearly" ${sub.cycle==='yearly'?'selected':''}>Yearly</option>
       </select>
     </div>
+    <div class="modal-row">
+      <label>Color (shows on the calendar)</label>
+      ${buildColorPickerHtml('editSubColor', chosenColor)}
+    </div>
     <div class="modal-actions">
       <button class="cancel" id="mCancel">Cancel</button>
       <button class="confirm" id="mConfirm">Save</button>
     </div>
   `);
+  wireColorPicker('editSubColor', (color)=>{ chosenColor = color; });
   document.getElementById('mCancel').onclick = closeModal;
   document.getElementById('mConfirm').onclick = ()=>{
     const nameInput = document.getElementById('subName');
@@ -2859,33 +3107,107 @@ function openEditSubModal(subId){
     sub.amount = parseFloat(document.getElementById('subAmount').value)||0;
     sub.billingDate = document.getElementById('subDate').value;
     sub.cycle = document.getElementById('subCycle').value;
+    sub.color = chosenColor;
     closeModal(); saveState(true); render();
   };
 }
 
 /* ============================= BILLS SECTION ============================= */
+/* ---------- bill savings plan math ---------- */
+function daysUntilDate(dateISO){
+  const due = new Date(dateISO+'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  return Math.round((due-today)/(1000*60*60*24));
+}
+function savingsFreqUnitDays(freq){
+  return freq==='weekly' ? 7 : freq==='biweekly' ? 14 : 30;
+}
+function savingsFreqLabel(freq){
+  return freq==='weekly' ? 'week' : freq==='biweekly' ? '2 weeks' : 'month';
+}
+function billSavingsProgress(bill){
+  const saved = (bill.contributions||[]).reduce((s,c)=>s+(Number(c.amount)||0),0);
+  const target = Number(bill.amount)||0;
+  const remaining = Math.max(0, target - saved);
+  const daysLeft = bill.dueDate ? daysUntilDate(bill.dueDate) : null;
+  const freq = bill.savingsFrequency || 'weekly';
+  const unit = savingsFreqUnitDays(freq);
+  const periodsLeft = daysLeft===null ? 1 : Math.max(1, Math.ceil(Math.max(daysLeft,0)/unit));
+  const perPeriod = remaining / periodsLeft;
+  return {saved, target, remaining, daysLeft, periodsLeft, perPeriod, freq};
+}
+
 function renderBillsSection(){
   const el = document.getElementById('section-bills');
   const p = activeProfile();
-  const sorted = [...p.bills].sort((a,b)=> (a.dueDate||'').localeCompare(b.dueDate||''));
+  const sorted = [...p.bills].sort((a,b)=>{
+    if(!a.dueDate && !b.dueDate) return 0;
+    if(!a.dueDate) return 1;
+    if(!b.dueDate) return -1;
+    return a.dueDate.localeCompare(b.dueDate);
+  });
   const unpaidTotal = p.bills.filter(b=>!b.paid).reduce((s,b)=>s+(Number(b.amount)||0),0);
+
+  function buildBillCard(b){
+    const savingsOn = !!b.savingsEnabled;
+    let savingsHtml = '';
+    if(savingsOn){
+      const prog = billSavingsProgress(b);
+      const pct = prog.target>0 ? Math.min(100, (prog.saved/prog.target)*100) : 0;
+      let suggestText;
+      if(prog.remaining <= 0){
+        suggestText = 'Fully saved up! 🎉';
+      } else if(prog.daysLeft !== null && prog.daysLeft < 0){
+        suggestText = `Overdue — ${fmt(prog.remaining)} still needed`;
+      } else {
+        suggestText = `Set aside ${fmt(prog.perPeriod)}/${savingsFreqLabel(prog.freq)}${b.dueDate ? ' to be ready by '+fmtDate(b.dueDate) : ''}`;
+      }
+      savingsHtml = `
+        <div class="savings-block">
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:var(--mint-deep)"></div></div>
+          <div class="savings-meta">
+            <span>${fmt(prog.saved)} saved of ${fmt(prog.target)}</span>
+          </div>
+          <div class="savings-suggest">${suggestText}</div>
+          <div class="savings-actions">
+            <button class="pill-btn primary" data-add-contribution="${b.id}">+ Add to savings</button>
+            <button class="pill-btn ghost" data-contribution-history="${b.id}">History</button>
+          </div>
+          <div id="contribForm-${b.id}"></div>
+        </div>
+      `;
+    }
+    let urgency = 'none';
+    if(!b.paid && b.dueDate){
+      const days = daysUntilDate(b.dueDate);
+      if(days < 0) urgency = 'overdue';
+      else if(days <= 14) urgency = 'soon';
+    }
+    const urgencyText = urgency==='soon' ? ` · <span class="due-warning">⚠️ Due soon</span>` : urgency==='overdue' ? ` · <span class="due-overdue">⚠️ Overdue</span>` : '';
+    return `
+      <div class="list-card ${b.id===draggingBillId?'dragging':''} ${urgency==='soon'?'due-soon':''} ${urgency==='overdue'?'overdue':''}" data-bill-card="${b.id}">
+        <div class="list-card-row">
+          <span class="drag-handle" data-drag-handle="${b.id}" title="Drag to reorder">⠿</span>
+          <div class="checkbox ${b.paid?'checked':''}" data-toggle-bill="${b.id}">${b.paid?'✓':''}</div>
+          <div class="info" style="flex:1;">
+            <div class="name" style="${b.paid?'text-decoration:line-through;opacity:.55;':''}"><span class="color-dot" style="background:${b.color||'#F49C9C'}"></span>${escapeHtml(b.name)}</div>
+            <div class="meta">Due ${b.dueDate ? fmtDate(b.dueDate) : 'Never'}${b.recurring && b.recurring!=='none' ? ' · repeats '+b.recurring : ''}${urgencyText}</div>
+          </div>
+          <div class="right">
+            <div class="amt" style="${b.paid?'opacity:.5;':''}">${fmt(b.amount)}</div>
+            <button class="icon-btn" data-edit-bill="${b.id}">✎</button>
+            <button class="icon-btn" data-del-bill="${b.id}">🗑️</button>
+          </div>
+        </div>
+        ${savingsHtml}
+      </div>
+    `;
+  }
+
   el.innerHTML = `
     <h2 class="section-title">Bills</h2>
     <div class="totals-strip"><span>Unpaid total</span><b>${fmt(unpaidTotal)}</b></div>
-    ${sorted.length ? sorted.map(b=>`
-      <div class="list-card">
-        <div class="checkbox ${b.paid?'checked':''}" data-toggle-bill="${b.id}">${b.paid?'✓':''}</div>
-        <div class="info" style="flex:1;">
-          <div class="name" style="${b.paid?'text-decoration:line-through;opacity:.55;':''}">${escapeHtml(b.name)}</div>
-          <div class="meta">Due ${b.dueDate ? fmtDate(b.dueDate) : '—'}${b.recurring && b.recurring!=='none' ? ' · repeats '+b.recurring : ''}</div>
-        </div>
-        <div class="right">
-          <div class="amt" style="${b.paid?'opacity:.5;':''}">${fmt(b.amount)}</div>
-          <button class="icon-btn" data-edit-bill="${b.id}">✎</button>
-          <button class="icon-btn" data-del-bill="${b.id}">🗑️</button>
-        </div>
-      </div>
-    `).join('') : `<div class="empty"><span class="big">🧾</span>No bills tracked yet.</div>`}
+    ${sorted.length ? sorted.map(buildBillCard).join('') : `<div class="empty"><span class="big">🧾</span>No bills tracked yet.</div>`}
     <div class="add-card" id="addBillBtn">+ Add a bill</div>
   `;
   document.getElementById('addBillBtn').addEventListener('click', openAddBillModal);
@@ -2894,6 +3216,7 @@ function renderBillsSection(){
       const id = btn.getAttribute('data-toggle-bill');
       const bill = activeProfile().bills.find(b=>b.id===id);
       bill.paid = !bill.paid;
+      bill.paidMonthKey = bill.paid ? currentMonthKey() : null;
       saveState(true); render();
     });
   });
@@ -2907,37 +3230,170 @@ function renderBillsSection(){
       saveState(true); render();
     });
   });
+  el.querySelectorAll('[data-drag-handle]').forEach(handle=>{
+    handle.addEventListener('pointerdown', (e)=>{
+      e.preventDefault();
+      draggingBillId = handle.getAttribute('data-drag-handle');
+      renderBillsSection();
+    });
+  });
+  el.querySelectorAll('[data-add-contribution]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const billId = btn.getAttribute('data-add-contribution');
+      const formHolder = document.getElementById('contribForm-'+billId);
+      if(formHolder.innerHTML){ formHolder.innerHTML=''; return; }
+      formHolder.innerHTML = `
+        <div class="mini-form">
+          <input type="number" step="0.01" placeholder="Amount" id="cbAmt-${billId}" style="max-width:100px;">
+          <input type="date" id="cbDate-${billId}" value="${todayISO()}" style="max-width:150px;">
+          <button class="pill-btn primary" id="cbSave-${billId}">Add</button>
+        </div>
+      `;
+      document.getElementById('cbSave-'+billId).addEventListener('click', ()=>{
+        const amt = parseFloat(document.getElementById('cbAmt-'+billId).value);
+        if(isNaN(amt) || amt<=0){ flashToast('Enter an amount'); return; }
+        const date = document.getElementById('cbDate-'+billId).value || todayISO();
+        const bill = activeProfile().bills.find(b=>b.id===billId);
+        bill.contributions = bill.contributions || [];
+        bill.contributions.push({id:uid(), amount:amt, date});
+        saveState(true);
+        render();
+      });
+    });
+  });
+  el.querySelectorAll('[data-contribution-history]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openContributionHistoryModal(btn.getAttribute('data-contribution-history')));
+  });
 }
+
+function openContributionHistoryModal(billId){
+  const bill = activeProfile().bills.find(b=>b.id===billId);
+  if(!bill) return;
+  const sorted = [...(bill.contributions||[])].sort((a,b)=> b.date.localeCompare(a.date));
+  openModal(`
+    <h3>💰 ${escapeHtml(bill.name)} — savings history</h3>
+    <div id="contribHistList">
+      ${sorted.length ? sorted.map(c=>`
+        <div class="history-row" data-hist="${c.id}">
+          <div class="hr-top">
+            <span class="hleft">${fmtDate(c.date)}</span>
+            <span class="hamt">${fmt(c.amount)}</span>
+          </div>
+          <div class="hr-actions">
+            <span data-edit-contrib="${c.id}">Edit</span>
+            <span class="del" data-del-contrib="${c.id}">Delete</span>
+          </div>
+          <div id="contribEditForm-${c.id}"></div>
+        </div>
+      `).join('') : `<div class="empty" style="padding:16px 0;">No contributions logged yet.</div>`}
+    </div>
+    <div class="modal-actions"><button class="cancel" id="mCancel" style="flex:1;">Close</button></div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+
+  document.querySelectorAll('[data-del-contrib]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-del-contrib');
+      bill.contributions = bill.contributions.filter(c=>c.id!==id);
+      saveState(true);
+      closeModal();
+      render();
+      openContributionHistoryModal(billId);
+    });
+  });
+  document.querySelectorAll('[data-edit-contrib]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-edit-contrib');
+      const contrib = bill.contributions.find(c=>c.id===id);
+      const formHolder = document.getElementById('contribEditForm-'+id);
+      if(formHolder.innerHTML){ formHolder.innerHTML=''; return; }
+      formHolder.innerHTML = `
+        <div class="history-edit-form">
+          <input type="number" step="0.01" id="ceAmt-${id}" value="${contrib.amount}" style="max-width:90px;">
+          <input type="date" id="ceDate-${id}" value="${contrib.date}" style="max-width:150px;">
+          <button class="pill-btn primary" id="ceSave-${id}">Save</button>
+        </div>
+      `;
+      document.getElementById('ceSave-'+id).addEventListener('click', ()=>{
+        const amt = parseFloat(document.getElementById('ceAmt-'+id).value);
+        if(isNaN(amt) || amt<=0){ flashToast('Enter an amount'); return; }
+        contrib.amount = amt;
+        contrib.date = document.getElementById('ceDate-'+id).value || contrib.date;
+        saveState(true);
+        closeModal();
+        render();
+        openContributionHistoryModal(billId);
+      });
+    });
+  });
+}
+
 function openAddBillModal(){
+  let chosenColor = COLOR_CHOICES[activeProfile().bills.length % COLOR_CHOICES.length];
   openModal(`
     <h3>Add a bill</h3>
     <div class="modal-row"><label>Name</label><input type="text" id="billName" placeholder="e.g. Electric, Internet, Rent" maxlength="30"></div>
     <div class="modal-row"><label>Amount</label><input type="number" step="0.01" id="billAmount" placeholder="0.00"></div>
-    <div class="modal-row"><label>Due date</label><input type="date" id="billDate" value="${todayISO()}"></div>
     <div class="modal-row">
-      <label>Repeats</label>
-      <select id="billRecurring">
-        <option value="none">Just once</option>
-        <option value="weekly">Weekly</option>
-        <option value="biweekly">Every 2 weeks</option>
-        <option value="monthly">Monthly</option>
-        <option value="yearly">Yearly</option>
-      </select>
+      <label class="savings-toggle-row"><input type="checkbox" id="billNoDueDate"> No due date (never)</label>
+    </div>
+    <div class="modal-row" id="billDueDateRow">
+      <label>Due date</label>
+      <input type="date" id="billDate" value="${todayISO()}">
+    </div>
+    <div id="billDateDependentRows">
+      <div class="modal-row">
+        <label>Repeats</label>
+        <select id="billRecurring">
+          <option value="none">Just once</option>
+          <option value="weekly">Weekly</option>
+          <option value="biweekly">Every 2 weeks</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+      <div class="modal-row">
+        <label class="savings-toggle-row"><input type="checkbox" id="billSavingsToggle"> Save up for this gradually instead of paying it all at once</label>
+      </div>
+      <div class="modal-row" id="billSavingsFreqRow" style="display:none;">
+        <label>Set money aside</label>
+        <select id="billSavingsFreq">
+          <option value="weekly">Weekly</option>
+          <option value="biweekly">Every 2 weeks</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-row">
+      <label>Color (shows on the calendar)</label>
+      ${buildColorPickerHtml('billColor', chosenColor)}
     </div>
     <div class="modal-actions">
       <button class="cancel" id="mCancel">Cancel</button>
       <button class="confirm" id="mConfirm">Add</button>
     </div>
   `);
+  wireColorPicker('billColor', (color)=>{ chosenColor = color; });
+  document.getElementById('billSavingsToggle').addEventListener('change', (e)=>{
+    document.getElementById('billSavingsFreqRow').style.display = e.target.checked ? 'block' : 'none';
+  });
+  document.getElementById('billNoDueDate').addEventListener('change', (e)=>{
+    const noDate = e.target.checked;
+    document.getElementById('billDueDateRow').style.display = noDate ? 'none' : 'block';
+    document.getElementById('billDateDependentRows').style.display = noDate ? 'none' : 'block';
+  });
   document.getElementById('mCancel').onclick = closeModal;
   document.getElementById('mConfirm').onclick = ()=>{
     const nameInput = document.getElementById('billName');
     const name = nameInput.value.trim();
     if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
     const amt = parseFloat(document.getElementById('billAmount').value)||0;
-    const dueDate = document.getElementById('billDate').value;
-    const recurring = document.getElementById('billRecurring').value;
-    activeProfile().bills.push({id:uid(), name, amount:amt, dueDate, paid:false, recurring});
+    const noDueDate = document.getElementById('billNoDueDate').checked;
+    const dueDate = noDueDate ? '' : document.getElementById('billDate').value;
+    const recurring = noDueDate ? 'none' : document.getElementById('billRecurring').value;
+    const savingsEnabled = noDueDate ? false : document.getElementById('billSavingsToggle').checked;
+    const savingsFrequency = document.getElementById('billSavingsFreq').value;
+    activeProfile().bills.push({id:uid(), name, amount:amt, dueDate, paid:false, recurring, savingsEnabled, savingsFrequency, contributions:[], color:chosenColor});
     closeModal(); saveState(true); render();
   };
 }
@@ -2945,35 +3401,76 @@ function openEditBillModal(billId){
   const bill = activeProfile().bills.find(b=>b.id===billId);
   if(!bill) return;
   const rec = bill.recurring || 'none';
+  const savOn = !!bill.savingsEnabled;
+  const savFreq = bill.savingsFrequency || 'weekly';
+  const noDate = !bill.dueDate;
+  let chosenColor = bill.color || COLOR_CHOICES[0];
   openModal(`
     <h3>Edit bill</h3>
     <div class="modal-row"><label>Name</label><input type="text" id="billName" value="${escapeHtml(bill.name)}" maxlength="30"></div>
     <div class="modal-row"><label>Amount</label><input type="number" step="0.01" id="billAmount" value="${bill.amount}"></div>
-    <div class="modal-row"><label>Due date</label><input type="date" id="billDate" value="${bill.dueDate||todayISO()}"></div>
     <div class="modal-row">
-      <label>Repeats</label>
-      <select id="billRecurring">
-        <option value="none" ${rec==='none'?'selected':''}>Just once</option>
-        <option value="weekly" ${rec==='weekly'?'selected':''}>Weekly</option>
-        <option value="biweekly" ${rec==='biweekly'?'selected':''}>Every 2 weeks</option>
-        <option value="monthly" ${rec==='monthly'?'selected':''}>Monthly</option>
-        <option value="yearly" ${rec==='yearly'?'selected':''}>Yearly</option>
-      </select>
+      <label class="savings-toggle-row"><input type="checkbox" id="billNoDueDate" ${noDate?'checked':''}> No due date (never)</label>
+    </div>
+    <div class="modal-row" id="billDueDateRow" style="display:${noDate?'none':'block'};">
+      <label>Due date</label>
+      <input type="date" id="billDate" value="${bill.dueDate||todayISO()}">
+    </div>
+    <div id="billDateDependentRows" style="display:${noDate?'none':'block'};">
+      <div class="modal-row">
+        <label>Repeats</label>
+        <select id="billRecurring">
+          <option value="none" ${rec==='none'?'selected':''}>Just once</option>
+          <option value="weekly" ${rec==='weekly'?'selected':''}>Weekly</option>
+          <option value="biweekly" ${rec==='biweekly'?'selected':''}>Every 2 weeks</option>
+          <option value="monthly" ${rec==='monthly'?'selected':''}>Monthly</option>
+          <option value="yearly" ${rec==='yearly'?'selected':''}>Yearly</option>
+        </select>
+      </div>
+      <div class="modal-row">
+        <label class="savings-toggle-row"><input type="checkbox" id="billSavingsToggle" ${savOn?'checked':''}> Save up for this gradually instead of paying it all at once</label>
+      </div>
+      <div class="modal-row" id="billSavingsFreqRow" style="display:${savOn?'block':'none'};">
+        <label>Set money aside</label>
+        <select id="billSavingsFreq">
+          <option value="weekly" ${savFreq==='weekly'?'selected':''}>Weekly</option>
+          <option value="biweekly" ${savFreq==='biweekly'?'selected':''}>Every 2 weeks</option>
+          <option value="monthly" ${savFreq==='monthly'?'selected':''}>Monthly</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-row">
+      <label>Color (shows on the calendar)</label>
+      ${buildColorPickerHtml('editBillColor', chosenColor)}
     </div>
     <div class="modal-actions">
       <button class="cancel" id="mCancel">Cancel</button>
       <button class="confirm" id="mConfirm">Save</button>
     </div>
   `);
+  wireColorPicker('editBillColor', (color)=>{ chosenColor = color; });
+  document.getElementById('billSavingsToggle').addEventListener('change', (e)=>{
+    document.getElementById('billSavingsFreqRow').style.display = e.target.checked ? 'block' : 'none';
+  });
+  document.getElementById('billNoDueDate').addEventListener('change', (e)=>{
+    const nd = e.target.checked;
+    document.getElementById('billDueDateRow').style.display = nd ? 'none' : 'block';
+    document.getElementById('billDateDependentRows').style.display = nd ? 'none' : 'block';
+  });
   document.getElementById('mCancel').onclick = closeModal;
   document.getElementById('mConfirm').onclick = ()=>{
     const nameInput = document.getElementById('billName');
     const name = nameInput.value.trim();
     if(!name){ nameInput.style.borderColor='var(--coral-deep)'; return; }
+    const noDueDateNow = document.getElementById('billNoDueDate').checked;
     bill.name = name;
     bill.amount = parseFloat(document.getElementById('billAmount').value)||0;
-    bill.dueDate = document.getElementById('billDate').value;
-    bill.recurring = document.getElementById('billRecurring').value;
+    bill.dueDate = noDueDateNow ? '' : document.getElementById('billDate').value;
+    bill.recurring = noDueDateNow ? 'none' : document.getElementById('billRecurring').value;
+    bill.savingsEnabled = noDueDateNow ? false : document.getElementById('billSavingsToggle').checked;
+    bill.savingsFrequency = document.getElementById('billSavingsFreq').value;
+    bill.color = chosenColor;
+    if(!bill.contributions) bill.contributions = [];
     closeModal(); saveState(true); render();
   };
 }
@@ -3089,6 +3586,7 @@ function initCalculator(){
   // dragging via Pointer Events (unifies mouse + touch)
   let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
   header.addEventListener('pointerdown', (e)=>{
+    if(e.target.closest('#calcClose')) return;
     dragging = true;
     header.setPointerCapture(e.pointerId);
     const rect = panel.getBoundingClientRect();
@@ -3122,8 +3620,44 @@ function showCalcFab(){
   if(fab) fab.style.display = 'flex';
 }
 
+/* ============================= BILL DRAG REORDER ============================= */
+/* Global document-level listeners so dragging survives the section
+   re-rendering mid-drag (fresh elements are queried each move). */
+function initBillDragReorder(){
+  document.addEventListener('pointermove', (e)=>{
+    if(!draggingBillId) return;
+    const container = document.getElementById('section-bills');
+    if(!container) return;
+    const cards = Array.from(container.querySelectorAll('[data-bill-card]'));
+    const hovered = cards.find(card=>{
+      const rect = card.getBoundingClientRect();
+      return e.clientY >= rect.top && e.clientY <= rect.bottom;
+    });
+    if(!hovered) return;
+    const hoveredId = hovered.getAttribute('data-bill-card');
+    if(hoveredId === draggingBillId) return;
+    const p = activeProfile();
+    const fromIdx = p.bills.findIndex(b=>b.id===draggingBillId);
+    const toIdx = p.bills.findIndex(b=>b.id===hoveredId);
+    if(fromIdx===-1 || toIdx===-1) return;
+    const [item] = p.bills.splice(fromIdx,1);
+    p.bills.splice(toIdx,0,item);
+    renderBillsSection();
+  });
+  const endBillDrag = ()=>{
+    if(draggingBillId){
+      draggingBillId = null;
+      saveState(true);
+      renderBillsSection();
+    }
+  };
+  document.addEventListener('pointerup', endBillDrag);
+  document.addEventListener('pointercancel', endBillDrag);
+}
+
 /* ============================= INIT ============================= */
 initCalculator();
+initBillDragReorder();
 initAuth();
 </script>
 </body>
