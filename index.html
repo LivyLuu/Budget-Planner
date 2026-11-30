@@ -337,7 +337,21 @@
     cursor:pointer;
     box-shadow:var(--shadow-sm);
     flex:0 0 auto;
+    position:relative;
   }
+  .settings-btn::after{
+    content:'';position:absolute;top:-2px;right:-2px;
+    width:11px;height:11px;border-radius:50%;
+    border:2px solid var(--cream-2);display:none;
+  }
+  .settings-btn[data-sync="ok"]::after{display:block;background:#5cc98a;}
+  .settings-btn[data-sync="syncing"]::after{display:block;background:#f2b84b;}
+  .settings-btn[data-sync="offline"]::after{display:block;background:#9a9a9a;}
+  .settings-btn[data-sync="error"]::after,.settings-btn[data-sync="conflict"]::after{display:block;background:#e8607a;}
+  .sync-box{background:var(--input-bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;margin-bottom:8px;}
+  .sync-box small{display:block;color:var(--ink-soft);font-weight:700;margin-top:2px;}
+  .sync-steps{font-size:12px;color:var(--ink-soft);font-weight:700;margin:6px 0 10px;line-height:1.5;}
+  .sync-steps ol{margin:6px 0 0;padding-left:18px;}
   .user-dropdown{
     display:none;
     position:absolute;
@@ -1198,6 +1212,8 @@
     border-radius:24px 24px 0 0;
     padding:20px 18px 26px;
     box-shadow:0 -8px 30px rgba(0,0,0,0.15);
+    max-height:90vh;
+    overflow-y:auto;
   }
   .modal-sheet h3{
     font-family:'Baloo 2', sans-serif;
@@ -1451,6 +1467,9 @@ async function storageDeleteRaw(key){
    GitHub Pages doesn't expose the data itself. */
 let cryptoKey = null;
 let cachedSalt = null;
+const ITER_OLD = 150000;   // vaults created before sync existed
+const ITER_NEW = 600000;   // new vaults / password changes
+let cachedIter = ITER_NEW;
 
 function bufToB64(buf){
   const bytes = new Uint8Array(buf);
@@ -1467,12 +1486,12 @@ function b64ToBuf(b64){
 function randomSaltB64(){
   return bufToB64(crypto.getRandomValues(new Uint8Array(16)).buffer);
 }
-async function deriveKey(password, saltB64){
+async function deriveKey(password, saltB64, iter){
   const enc = new TextEncoder();
   const salt = b64ToBuf(saltB64);
   const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    {name:'PBKDF2', salt, iterations:150000, hash:'SHA-256'},
+    {name:'PBKDF2', salt, iterations:iter || ITER_OLD, hash:'SHA-256'},
     baseKey,
     {name:'AES-GCM', length:256},
     false,
@@ -1493,13 +1512,18 @@ async function decryptJson(key, ivB64, cipherB64){
 
 /* ============================= PERSISTENCE ============================= */
 let saveTimeout = null;
+async function buildVaultPayload(){
+  const {iv, cipher} = await encryptJson(cryptoKey, state);
+  return {salt:cachedSalt, iter:cachedIter, iv, cipher};
+}
 function saveState(showToast){
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(async ()=>{
     try{
-      const {iv, cipher} = await encryptJson(cryptoKey, state);
-      await storageSetRaw(VAULT_KEY, JSON.stringify({salt:cachedSalt, iv, cipher}));
+      const payload = await buildVaultPayload();
+      await storageSetRaw(VAULT_KEY, JSON.stringify(payload));
       if(showToast) flashToast('Saved ✓');
+      onLocalSaved();
     }catch(e){
       flashToast('Could not save — try again');
     }
@@ -1511,6 +1535,356 @@ function flashToast(msg){
   t.textContent = msg;
   t.classList.add('show');
   setTimeout(()=> t.classList.remove('show'), 1400);
+}
+
+/* ============================= CLOUD SYNC (GitHub) ============================= */
+/* The encrypted vault (same blob stored locally) is mirrored to one file in a
+   PRIVATE GitHub repo. GitHub only ever sees ciphertext. The access token is
+   stored on each device encrypted with the vault key, never in the cloud. */
+const SYNC_KEY = 'maneki-sync-v1';
+const SYNC_FILE = 'maneki-vault.json';
+let syncCfg = null;       // {owner, repo, path, sha, dirty, lastSync, tokenEnc}
+let syncToken = null;
+let syncStatus = 'off';   // off | ok | syncing | offline | error | conflict
+let syncMsg = '';
+let syncBusy = false, syncQueued = false;
+let localRev = 0, lastFp = null, pushTimer = null;
+
+function syncFingerprint(s){
+  const c = JSON.parse(JSON.stringify(s));
+  delete c.activeTab; delete c.activeUserId;
+  Object.values(c.profiles || {}).forEach(p=>{
+    delete p.periodType; delete p.periodOffset; delete p.calendarOffset; delete p.categoryViewMode;
+  });
+  return JSON.stringify(c);
+}
+function mergeLocalUi(remote, local){
+  if(!local) return remote;
+  remote.activeTab = local.activeTab || remote.activeTab;
+  remote.activeUserId = (remote.users.find(u=>u.id===local.activeUserId)) ? local.activeUserId : remote.users[0].id;
+  Object.keys(remote.profiles).forEach(id=>{
+    const lp = local.profiles && local.profiles[id];
+    if(lp){
+      ['periodType','periodOffset','calendarOffset','categoryViewMode'].forEach(k=>{
+        if(lp[k] !== undefined) remote.profiles[id][k] = lp[k];
+      });
+    }
+  });
+  return remote;
+}
+function normalizeLoadedState(st){
+  Object.keys(st.profiles || {}).forEach(id=>{
+    st.profiles[id] = Object.assign(defaultProfile(), st.profiles[id]);
+  });
+  (st.users || []).forEach(u=>{ if(!u.theme) u.theme = 'default'; });
+  if(!st.users.find(u=>u.id===st.activeUserId)) st.activeUserId = st.users[0] ? st.users[0].id : null;
+  if(!st.activeTab) st.activeTab = 'budget';
+  return st;
+}
+
+function ghUrl(){ return `https://api.github.com/repos/${syncCfg.owner}/${syncCfg.repo}/contents/${syncCfg.path}`; }
+function ghHeaders(extra){
+  return Object.assign({
+    'Accept':'application/vnd.github+json',
+    'Authorization':'Bearer '+syncToken,
+    'X-GitHub-Api-Version':'2022-11-28'
+  }, extra || {});
+}
+async function ghRepoInfo(){
+  const r = await fetch(`https://api.github.com/repos/${syncCfg.owner}/${syncCfg.repo}`, {headers:ghHeaders(), cache:'no-store'});
+  if(r.status===401) throw {code:'auth'};
+  if(r.status===403||r.status===404) throw {code:'repo'};
+  if(!r.ok) throw {code:'http', status:r.status};
+  return r.json();
+}
+async function ghGetVault(){
+  const r = await fetch(ghUrl(), {headers:ghHeaders(), cache:'no-store'});
+  if(r.status===404){ await ghRepoInfo(); return {missing:true}; }
+  if(r.status===401||r.status===403) throw {code:'auth'};
+  if(!r.ok) throw {code:'http', status:r.status};
+  const j = await r.json();
+  if(!j.content) throw {code:'http', status:0};
+  return {sha:j.sha, vault:JSON.parse(atob(j.content.replace(/\s/g,'')))};
+}
+async function ghPutVault(vault, sha){
+  const body = {message:'Maneki sync '+new Date().toISOString(), content:btoa(JSON.stringify(vault))};
+  if(sha) body.sha = sha;
+  const r = await fetch(ghUrl(), {method:'PUT', headers:ghHeaders({'Content-Type':'application/json'}), body:JSON.stringify(body)});
+  if(r.status===409||r.status===422) throw {code:'conflict'};
+  if(r.status===401||r.status===403) throw {code:'auth'};
+  if(r.status===404) throw {code:'repo'};
+  if(!r.ok) throw {code:'http', status:r.status};
+  const j = await r.json();
+  return j.content.sha;
+}
+
+function persistSyncCfg(){
+  if(syncCfg) storageSetRaw(SYNC_KEY, JSON.stringify(syncCfg));
+}
+function syncStatusLabel(){
+  if(!syncCfg) return 'Off';
+  const t = syncCfg.lastSync ? ' · last synced '+new Date(syncCfg.lastSync).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
+  switch(syncStatus){
+    case 'ok': return '🟢 Synced'+t;
+    case 'syncing': return '🟡 Syncing…';
+    case 'offline': return '⚪ Offline — will sync when back online';
+    case 'conflict': return '🔴 Needs your attention';
+    case 'error': return '🔴 '+(syncMsg||'Sync problem');
+  }
+  return 'Off';
+}
+function setSyncStatus(st, msg){
+  syncStatus = st; syncMsg = msg || '';
+  const b = document.getElementById('settingsBtn');
+  if(b) b.setAttribute('data-sync', st);
+  const el = document.getElementById('syncStatusText');
+  if(el) el.textContent = syncStatusLabel();
+}
+function syncErrorStatus(e){
+  if(e && e.code==='auth') setSyncStatus('error', 'GitHub refused the token (expired, or missing Contents read/write)');
+  else if(e && e.code==='repo') setSyncStatus('error', "Can't find that repo — check the name and token access");
+  else if(e && e.code==='http') setSyncStatus('error', 'GitHub error '+(e.status||''));
+  else setSyncStatus('offline');
+}
+
+function onLocalSaved(){
+  if(!syncCfg || !syncToken) return;
+  const fp = syncFingerprint(state);
+  if(fp === lastFp) return;
+  lastFp = fp;
+  localRev++;
+  syncCfg.dirty = true; persistSyncCfg();
+  schedulePush();
+}
+function schedulePush(){
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(pushNow, 2500);
+}
+async function runSync(fn){
+  if(syncBusy){ syncQueued = true; return; }
+  syncBusy = true; setSyncStatus('syncing');
+  try{ await fn(); }
+  catch(e){ await handleSyncError(e); }
+  finally{
+    syncBusy = false;
+    if(syncQueued){ syncQueued = false; if(syncCfg && syncCfg.dirty && syncStatus!=='conflict') schedulePush(); }
+  }
+}
+function pushNow(){ if(syncCfg && syncToken) return runSync(pushCore); }
+function pullRemote(manual){ if(syncCfg && syncToken) return runSync(()=>pullCore(manual)); }
+
+async function pushCore(){
+  const rev = localRev;
+  const raw = await storageGetRaw(VAULT_KEY);
+  const vault = JSON.parse(raw);
+  syncCfg.sha = await ghPutVault(vault, syncCfg.sha);
+  syncCfg.dirty = (rev !== localRev);
+  syncCfg.lastSync = Date.now();
+  persistSyncCfg();
+  setSyncStatus('ok');
+}
+async function pullCore(manual){
+  const remote = await ghGetVault();
+  if(remote.missing){ syncCfg.sha = null; syncCfg.dirty = true; await pushCore(); return; }
+  if(remote.sha === syncCfg.sha){
+    if(syncCfg.dirty) await pushCore();
+    else { syncCfg.lastSync = Date.now(); persistSyncCfg(); setSyncStatus('ok'); if(manual) flashToast('Up to date ✓'); }
+    return;
+  }
+  await reconcile(remote);
+}
+async function handleSyncError(e){
+  if(e && e.code==='conflict'){
+    try{
+      const remote = await ghGetVault();
+      if(remote.missing){ syncCfg.sha = null; await pushCore(); }
+      else await reconcile(remote);
+    }catch(e2){ syncErrorStatus(e2); }
+    return;
+  }
+  syncErrorStatus(e);
+}
+async function reconcile(remote){
+  const rv = remote.vault;
+  let rs = null;
+  if(rv.salt === cachedSalt){
+    try{ rs = await decryptJson(cryptoKey, rv.iv, rv.cipher); }catch(e){}
+  }
+  if(!rs){ setSyncStatus('conflict'); openCloudPasswordModal(remote); return; }
+  if(syncFingerprint(rs) === syncFingerprint(state)){
+    syncCfg.sha = remote.sha; syncCfg.dirty = false; syncCfg.lastSync = Date.now(); persistSyncCfg();
+    setSyncStatus('ok'); return;
+  }
+  if(!syncCfg.dirty){
+    await applyRemote(remote, rs);
+    setSyncStatus('ok'); flashToast('Updated from cloud ☁️');
+    return;
+  }
+  setSyncStatus('conflict'); openConflictModal(remote, rs);
+}
+async function applyRemote(remote, remoteState){
+  state = mergeLocalUi(normalizeLoadedState(remoteState), state);
+  cachedSalt = remote.vault.salt;
+  cachedIter = remote.vault.iter || ITER_OLD;
+  await storageSetRaw(VAULT_KEY, JSON.stringify(remote.vault));
+  syncCfg.sha = remote.sha; syncCfg.dirty = false; syncCfg.lastSync = Date.now();
+  persistSyncCfg();
+  lastFp = syncFingerprint(state);
+  render();
+}
+
+function openConflictModal(remote, remoteState){
+  openModal(`
+    <h3>☁️ Two versions found</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-weight:700;">This device and the cloud both changed since they last synced. Pick the one to keep — the other gets replaced. (Tip: export a backup in Settings first if unsure.)</p>
+    <div class="modal-actions" style="flex-direction:column;">
+      <button class="confirm" id="mUseCloud">☁️ Use the cloud version</button>
+      <button class="cancel" id="mKeepHere">📱 Keep this device's version</button>
+      <button class="cancel" id="mLater">Decide later</button>
+    </div>
+  `);
+  document.getElementById('mLater').onclick = closeModal;
+  document.getElementById('mUseCloud').onclick = async ()=>{
+    closeModal();
+    await applyRemote(remote, remoteState);
+    setSyncStatus('ok'); flashToast('Using cloud version ✓');
+  };
+  document.getElementById('mKeepHere').onclick = ()=>{
+    syncCfg.sha = remote.sha; syncCfg.dirty = true; persistSyncCfg();
+    closeModal(); pushNow();
+  };
+}
+function openCloudPasswordModal(remote){
+  openModal(`
+    <h3>🔑 Cloud copy uses another password</h3>
+    <p style="font-size:13px;color:var(--ink-soft);font-weight:700;">The cloud version was locked with a different password (probably changed on another device). Enter that password to switch this device over.</p>
+    <div class="modal-row"><label>Password for the cloud version</label><input type="password" id="cloudPass" autocomplete="current-password"></div>
+    <div class="lock-error" id="cloudPassErr"></div>
+    <div class="modal-actions" style="flex-direction:column;">
+      <button class="confirm" id="mSwitch">Switch to cloud version</button>
+      <button class="cancel" id="mOverwrite" style="color:var(--coral-deep);">Overwrite cloud with this device</button>
+      <button class="cancel" id="mLater">Decide later</button>
+    </div>
+  `);
+  document.getElementById('mLater').onclick = closeModal;
+  document.getElementById('mSwitch').onclick = async ()=>{
+    const err = document.getElementById('cloudPassErr');
+    const pass = document.getElementById('cloudPass').value;
+    if(!pass){ err.textContent = 'Enter the password.'; return; }
+    try{
+      const rv = remote.vault;
+      const key = await deriveKey(pass, rv.salt, rv.iter || ITER_OLD);
+      const rs = await decryptJson(key, rv.iv, rv.cipher);
+      cryptoKey = key;
+      syncCfg.tokenEnc = await encryptJson(key, {t:syncToken});
+      closeModal();
+      await applyRemote(remote, rs);
+      setSyncStatus('ok'); flashToast('Switched to cloud version ✓');
+    }catch(e){ err.textContent = 'That password does not open the cloud version.'; }
+  };
+  document.getElementById('mOverwrite').onclick = ()=>{
+    syncCfg.sha = remote.sha; syncCfg.dirty = true; persistSyncCfg();
+    closeModal(); pushNow();
+  };
+}
+
+async function startSync(){
+  syncCfg = null; syncToken = null;
+  const raw = await storageGetRaw(SYNC_KEY);
+  if(!raw){ setSyncStatus('off'); return; }
+  try{
+    syncCfg = JSON.parse(raw);
+    const t = await decryptJson(cryptoKey, syncCfg.tokenEnc.iv, syncCfg.tokenEnc.cipher);
+    syncToken = t.t;
+  }catch(e){ syncCfg = null; syncToken = null; setSyncStatus('off'); return; }
+  lastFp = syncFingerprint(state);
+  setSyncStatus('ok');
+  pullRemote();
+}
+function parseRepoInput(str){
+  const m = String(str||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'').split('/');
+  if(m.length<2 || !m[0] || !m[1]) return null;
+  return {owner:m[0], repo:m[1]};
+}
+async function enableSync(repoStr, token){
+  const rp = parseRepoInput(repoStr);
+  if(!rp) throw {code:'input', msg:'Enter the repo as username/repo'};
+  if(!token || token.trim().length<10) throw {code:'input', msg:'Paste your GitHub token'};
+  syncToken = token.trim();
+  syncCfg = {owner:rp.owner, repo:rp.repo, path:SYNC_FILE, sha:null, dirty:true, lastSync:0, tokenEnc:null};
+  try{
+    const info = await ghRepoInfo();
+    if(!info.private) throw {code:'input', msg:'That repo is public — make it private first (Settings → Danger zone on GitHub).'};
+    syncCfg.tokenEnc = await encryptJson(cryptoKey, {t:syncToken});
+    const remote = await ghGetVault();
+    lastFp = syncFingerprint(state);
+    persistSyncCfg();
+    if(remote.missing){ await runSync(pushCore); }
+    else { await runSync(()=>reconcile(remote)); }
+  }catch(e){
+    syncCfg = null; syncToken = null; setSyncStatus('off');
+    throw e;
+  }
+}
+function syncErrText(e){
+  if(e && e.msg) return e.msg;
+  if(e && e.code==='auth') return 'GitHub rejected that token.';
+  if(e && e.code==='repo') return "Can't reach that repo — check the name and that the token has access to it.";
+  return "Couldn't reach GitHub — check your connection.";
+}
+async function disconnectSync(){
+  clearTimeout(pushTimer);
+  syncCfg = null; syncToken = null;
+  await storageDeleteRaw(SYNC_KEY);
+  setSyncStatus('off');
+}
+
+/* connect a brand-new device to an existing cloud vault */
+function renderConnectScreen(backFn){
+  lockShell(`
+    <div class="lock-mark">☁️</div>
+    <h2>Connect your cloud</h2>
+    <p class="sub">Already use Maneki on another device? Enter your private repo, token and password to load your budget here.</p>
+    <input type="text" id="cnRepo" placeholder="username/repo" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <input type="password" id="cnToken" placeholder="GitHub token" autocomplete="off">
+    <input type="password" id="cnPass" placeholder="Your Maneki password" autocomplete="current-password">
+    <div class="lock-error" id="lockError"></div>
+    <button class="lock-submit" id="cnGo">Connect</button>
+    <button class="lock-forgot" id="cnBack">Back</button>
+  `);
+  const err = document.getElementById('lockError');
+  document.getElementById('cnBack').addEventListener('click', backFn);
+  document.getElementById('cnGo').addEventListener('click', async ()=>{
+    const rp = parseRepoInput(document.getElementById('cnRepo').value);
+    const tok = document.getElementById('cnToken').value.trim();
+    const pass = document.getElementById('cnPass').value;
+    if(!rp || !tok || !pass){ err.textContent = 'Fill in all three.'; return; }
+    err.textContent = 'Connecting…';
+    syncToken = tok;
+    const cfg = {owner:rp.owner, repo:rp.repo, path:SYNC_FILE, sha:null, dirty:false, lastSync:Date.now(), tokenEnc:null};
+    syncCfg = cfg;
+    try{
+      const remote = await ghGetVault();
+      if(remote.missing){ err.textContent = 'No Maneki vault found in that repo yet. Turn on sync from your other device first.'; syncCfg = null; syncToken = null; return; }
+      const rv = remote.vault;
+      let key, st;
+      try{
+        key = await deriveKey(pass, rv.salt, rv.iter || ITER_OLD);
+        st = await decryptJson(key, rv.iv, rv.cipher);
+      }catch(e){ err.textContent = 'Wrong password for that vault.'; syncCfg = null; syncToken = null; return; }
+      cryptoKey = key; cachedSalt = rv.salt; cachedIter = rv.iter || ITER_OLD;
+      state = normalizeLoadedState(st);
+      cfg.sha = remote.sha;
+      cfg.tokenEnc = await encryptJson(key, {t:tok});
+      await storageSetRaw(VAULT_KEY, JSON.stringify(rv));
+      persistSyncCfg();
+      lastFp = syncFingerprint(state);
+      setSyncStatus('ok');
+      render();
+    }catch(e){
+      err.textContent = syncErrText(e); syncCfg = null; syncToken = null;
+    }
+  });
 }
 
 /* ============================= AUTH / LOCK SCREEN ============================= */
@@ -1539,6 +1913,7 @@ function renderSetPasswordScreen(){
     <input type="password" id="newPassConfirm" placeholder="Confirm password" autocomplete="new-password">
     <div class="lock-error" id="lockError"></div>
     <button class="lock-submit" id="setPassBtn">Lock it in</button>
+    <button class="lock-forgot" id="connectBtn">☁️ Already use Maneki elsewhere? Connect cloud</button>
     <div class="lock-note">Your data is encrypted with this password right in your browser. There's no way to recover it if you forget the password — so pick something memorable.</div>
   `);
   const err = document.getElementById('lockError');
@@ -1549,13 +1924,16 @@ function renderSetPasswordScreen(){
     if(p1 !== p2){ err.textContent = "Passwords don't match."; return; }
     err.textContent = '';
     cachedSalt = randomSaltB64();
-    cryptoKey = await deriveKey(p1, cachedSalt);
+    cachedIter = ITER_NEW;
+    cryptoKey = await deriveKey(p1, cachedSalt, cachedIter);
     state = defaultState();
-    const {iv, cipher} = await encryptJson(cryptoKey, state);
-    await storageSetRaw(VAULT_KEY, JSON.stringify({salt:cachedSalt, iv, cipher}));
+    await storageSetRaw(VAULT_KEY, JSON.stringify(await buildVaultPayload()));
+    await storageDeleteRaw(SYNC_KEY);
+    syncCfg = null; syncToken = null; setSyncStatus('off');
     render();
   };
   document.getElementById('setPassBtn').addEventListener('click', submit);
+  document.getElementById('connectBtn').addEventListener('click', ()=>renderConnectScreen(renderSetPasswordScreen));
   document.getElementById('newPassConfirm').addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
 }
 
@@ -1569,17 +1947,21 @@ function renderUnlockScreen(vault){
     <div class="lock-error" id="lockError"></div>
     <button class="lock-submit" id="unlockBtn">Unlock</button>
     <button class="lock-forgot" id="forgotBtn">Forgot password?</button>
+    <button class="lock-forgot" id="connectBtn">☁️ Load from cloud instead</button>
   `);
   const err = document.getElementById('lockError');
   const submit = async ()=>{
     const pass = document.getElementById('unlockPass').value;
     if(!pass){ err.textContent = 'Enter your password.'; return; }
     try{
-      const key = await deriveKey(pass, vault.salt);
+      const iter = vault.iter || ITER_OLD;
+      const key = await deriveKey(pass, vault.salt, iter);
       const decrypted = await decryptJson(key, vault.iv, vault.cipher);
       cryptoKey = key;
+      cachedIter = iter;
       state = decrypted;
       render();
+      startSync();
     }catch(e){
       err.textContent = 'Incorrect password — try again.';
       document.getElementById('unlockPass').value = '';
@@ -1589,6 +1971,7 @@ function renderUnlockScreen(vault){
   document.getElementById('unlockBtn').addEventListener('click', submit);
   document.getElementById('unlockPass').addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
   document.getElementById('forgotBtn').addEventListener('click', renderResetConfirmScreen);
+  document.getElementById('connectBtn').addEventListener('click', ()=>renderConnectScreen(initAuth));
 }
 
 function renderResetConfirmScreen(){
@@ -1601,6 +1984,8 @@ function renderResetConfirmScreen(){
   `);
   document.getElementById('confirmResetBtn').addEventListener('click', async ()=>{
     await storageDeleteRaw(VAULT_KEY);
+    await storageDeleteRaw(SYNC_KEY);
+    syncCfg = null; syncToken = null;
     renderSetPasswordScreen();
   });
   document.getElementById('cancelResetBtn').addEventListener('click', initAuth);
@@ -1699,7 +2084,7 @@ function render(){
           </button>
           <div class="user-dropdown" id="userDropdown"></div>
         </div>
-        <button class="settings-btn" id="settingsBtn">⚙️</button>
+        <button class="settings-btn" id="settingsBtn" data-sync="${syncStatus}">⚙️</button>
       </div>
     </div>
 
@@ -2169,6 +2554,26 @@ function openSettingsModal(){
     </div>
     <input type="file" accept="application/json" id="importFileInput" style="display:none;">
 
+    <div class="breakdown-section-label">☁️ Cloud sync</div>
+    ${syncCfg ? `
+      <div class="sync-box">${escapeHtml(syncCfg.owner)}/${escapeHtml(syncCfg.repo)}<small id="syncStatusText">${syncStatusLabel()}</small></div>
+      <div class="modal-actions" style="margin-top:0;">
+        <button class="cancel" id="syncNowBtn" style="flex:1;">🔄 Sync now</button>
+        <button class="cancel" id="syncOffBtn" style="flex:1;">Disconnect</button>
+      </div>
+    ` : `
+      <p style="font-size:12px;color:var(--ink-soft);font-weight:700;margin:0 0 6px;">Keep your encrypted budget in your own private GitHub repo so every device stays in sync. GitHub only ever sees scrambled data.</p>
+      <details class="sync-steps"><summary>How to set it up</summary><ol>
+        <li>On github.com create a <b>private</b> repo (any name, e.g. maneki-data).</li>
+        <li>Settings → Developer settings → Fine-grained tokens → new token. Pick only that repo, and set <b>Contents</b> to Read and write.</li>
+        <li>Paste the repo name and token below. On other devices use "Connect cloud" on the lock screen.</li>
+      </ol></details>
+      <div class="modal-row"><label>Repo</label><input type="text" id="syncRepo" placeholder="username/maneki-data" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      <div class="modal-row"><label>Token</label><input type="password" id="syncTok" placeholder="github_pat_…" autocomplete="off"></div>
+      <div class="lock-error" id="syncErr"></div>
+      <button class="cancel" id="syncOnBtn" style="width:100%;">☁️ Turn on sync</button>
+    `}
+
     <div class="breakdown-section-label">Password</div>
     <button class="cancel" id="changePasswordBtn" style="width:100%;">🔒 Change password</button>
 
@@ -2191,6 +2596,24 @@ function openSettingsModal(){
   });
   document.getElementById('importFileInput').addEventListener('change', handleImportFile);
   document.getElementById('changePasswordBtn').addEventListener('click', openChangePasswordModal);
+  const onBtn = document.getElementById('syncOnBtn');
+  if(onBtn) onBtn.addEventListener('click', async ()=>{
+    const err = document.getElementById('syncErr');
+    err.textContent = 'Connecting…';
+    onBtn.disabled = true;
+    try{
+      await enableSync(document.getElementById('syncRepo').value, document.getElementById('syncTok').value);
+      if(syncStatus!=='conflict'){ closeModal(); flashToast('Cloud sync on ☁️'); render(); }
+    }catch(e){
+      err.textContent = syncErrText(e); onBtn.disabled = false;
+    }
+  });
+  const nowBtn = document.getElementById('syncNowBtn');
+  if(nowBtn) nowBtn.addEventListener('click', ()=>pullRemote(true));
+  const offBtn = document.getElementById('syncOffBtn');
+  if(offBtn) offBtn.addEventListener('click', async ()=>{
+    await disconnectSync(); closeModal(); flashToast('Sync turned off'); render();
+  });
 }
 
 /* ---------- backup: export / import ---------- */
@@ -2281,14 +2704,19 @@ function openChangePasswordModal(){
     try{
       const raw = await storageGetRaw(VAULT_KEY);
       const vault = JSON.parse(raw);
-      const testKey = await deriveKey(cur, vault.salt);
+      const testKey = await deriveKey(cur, vault.salt, vault.iter || ITER_OLD);
       await decryptJson(testKey, vault.iv, vault.cipher); // throws if current password is wrong
       const newSalt = randomSaltB64();
-      const newKey = await deriveKey(n1, newSalt);
-      const {iv, cipher} = await encryptJson(newKey, state);
-      await storageSetRaw(VAULT_KEY, JSON.stringify({salt:newSalt, iv, cipher}));
+      const newKey = await deriveKey(n1, newSalt, ITER_NEW);
       cryptoKey = newKey;
       cachedSalt = newSalt;
+      cachedIter = ITER_NEW;
+      await storageSetRaw(VAULT_KEY, JSON.stringify(await buildVaultPayload()));
+      if(syncCfg && syncToken){
+        syncCfg.tokenEnc = await encryptJson(newKey, {t:syncToken});
+        syncCfg.dirty = true; localRev++; persistSyncCfg();
+        pushNow();
+      }
       closeModal();
       flashToast('Password updated ✓');
     }catch(e){
@@ -3659,6 +4087,12 @@ function initBillDragReorder(){
 initCalculator();
 initBillDragReorder();
 initAuth();
+document.addEventListener('visibilitychange', ()=>{
+  if(!syncCfg || !syncToken) return;
+  if(document.visibilityState==='visible') pullRemote();
+  else if(syncCfg.dirty) pushNow();
+});
+window.addEventListener('online', ()=>{ pullRemote(); });
 </script>
 </body>
 </html>
