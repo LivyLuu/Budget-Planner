@@ -566,6 +566,7 @@
     overflow:hidden;
   }
   .cal-cell.outside{opacity:0.35;}
+  .cal-cell.outside.next-ev{opacity:0.6;}
   .cal-cell.today{
     background:linear-gradient(135deg, var(--blush), var(--lavender));
     box-shadow:0 0 0 2px var(--ink) inset;
@@ -1290,7 +1291,8 @@
     margin:0 0 18px;
     line-height:1.4;
   }
-  .lock-card input[type="password"]{
+  .lock-card input[type="password"],
+  .lock-card input[type="text"]{
     width:100%;
     padding:12px 14px;
     border-radius:14px;
@@ -1302,7 +1304,8 @@
     background:var(--input-bg);
     color:var(--ink);
   }
-  .lock-card input[type="password"]:focus{outline:none; border-color:var(--lavender-deep);}
+  .lock-card input[type="password"]:focus,
+  .lock-card input[type="text"]:focus{outline:none; border-color:var(--lavender-deep);}
   .lock-card .lock-error{
     color:var(--coral-deep);
     font-weight:800;
@@ -1828,7 +1831,7 @@ async function enableSync(repoStr, token){
 }
 function syncErrText(e){
   if(e && e.msg) return e.msg;
-  if(e && e.code==='auth') return 'GitHub rejected that token.';
+  if(e && e.code==='auth') return 'GitHub rejected that token. Copy the whole thing (starts with ghp_ or github_pat_) with the copy icon, no spaces.';
   if(e && e.code==='repo') return "Can't reach that repo — check the name and that the token has access to it.";
   return "Couldn't reach GitHub — check your connection.";
 }
@@ -2023,7 +2026,7 @@ function getPeriodRange(periodType, offset){
   const end = new Date(today.getFullYear(), today.getMonth()+offset+1, 0);
   return {start, end};
 }
-function isoOf(d){ return d.toISOString().slice(0,10); }
+function isoOf(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function rangeLabel(periodType, range){
   const opts = {month:'short', day:'numeric'};
   const s = range.start.toLocaleDateString(undefined, opts);
@@ -2240,6 +2243,30 @@ function normalizeSubscriptions(profile){
   return changed;
 }
 
+/* the due date that matters right now for a bill (rolls recurring bills forward);
+   extra=1 gives the following cycle (used to show "next due" once paid) */
+function billCycleDue(b, extra){
+  extra = extra || 0;
+  if(!b.dueDate) return null;
+  const rec = b.recurring || 'none';
+  if(rec === 'none') return b.dueDate;
+  const bd = new Date(b.dueDate+'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  let d;
+  if(rec === 'monthly'){
+    let k = bd >= today ? 0 : (today.getFullYear()-bd.getFullYear())*12 + today.getMonth()-bd.getMonth();
+    d = addMonthsClamped(bd, k + extra);
+  } else if(rec === 'yearly'){
+    d = new Date(bd);
+    while(d < today) d.setFullYear(d.getFullYear()+1);
+    d.setFullYear(d.getFullYear()+extra);
+  } else {
+    const step = rec === 'weekly' ? 7 : 14;
+    const n = bd >= today ? 0 : Math.ceil((today-bd)/86400000/step);
+    d = new Date(bd); d.setDate(bd.getDate() + (n+extra)*step);
+  }
+  return isoOf(d);
+}
 function currentMonthKey(){
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
@@ -2247,10 +2274,18 @@ function currentMonthKey(){
 function normalizeBillPaidStatus(profile){
   const thisMonth = currentMonthKey();
   let changed = false;
+  const today = new Date(); today.setHours(0,0,0,0);
   (profile.bills||[]).forEach(b=>{
-    if(b.paid && b.recurring && b.recurring !== 'none' && b.paidMonthKey !== thisMonth){
+    const rec = b.recurring || 'none';
+    if(!b.paid || rec === 'none') return;
+    let reset;
+    if(rec === 'monthly' || !b.paidForDue) reset = b.paidMonthKey !== thisMonth;
+    else reset = today > new Date(b.paidForDue+'T00:00:00');
+    if(reset){
       b.paid = false;
       b.paidMonthKey = null;
+      b.paidForDue = null;
+      b.contributions = [];   // fresh start: begin saving for the new cycle
       changed = true;
     }
   });
@@ -2565,7 +2600,7 @@ function openSettingsModal(){
       <p style="font-size:12px;color:var(--ink-soft);font-weight:700;margin:0 0 6px;">Keep your encrypted budget in your own private GitHub repo so every device stays in sync. GitHub only ever sees scrambled data.</p>
       <details class="sync-steps"><summary>How to set it up</summary><ol>
         <li>On github.com create a <b>private</b> repo (any name, e.g. maneki-data).</li>
-        <li>Settings → Developer settings → Fine-grained tokens → new token. Pick only that repo, and set <b>Contents</b> to Read and write.</li>
+        <li>Profile picture → Settings → Developer settings → Personal access tokens → <b>Tokens (classic)</b> → Generate new token (classic). Tick the <b>repo</b> box, set expiration to No expiration, and generate.</li>
         <li>Paste the repo name and token below. On other devices use "Connect cloud" on the lock screen.</li>
       </ol></details>
       <div class="modal-row"><label>Repo</label><input type="text" id="syncRepo" placeholder="username/maneki-data" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
@@ -2863,7 +2898,7 @@ function renderCalendar(){
     cells.push({day:d, outside:false, isToday: isTodayMonth && d===now.getDate()});
   }
   while(cells.length % 7 !== 0){
-    cells.push({day: cells.length - (firstWeekday+totalDays) + 1, outside:true});
+    cells.push({day: cells.length - (firstWeekday+totalDays) + 1, outside:true, next:true});
   }
 
   holder.innerHTML = `
@@ -2882,6 +2917,22 @@ function renderCalendar(){
   const grid = document.getElementById('calGrid');
   grid.innerHTML = cells.map(c=>{
     if(c.outside){
+      if(c.next){
+        const ny = m===11 ? y+1 : y, nm = (m+1)%12;
+        const nevs = eventsOnDate(ny, nm, c.day);
+        if(nevs.length){
+          const nshown = nevs.slice(0,2), nextra = nevs.length - nshown.length;
+          return `
+            <div class="cal-cell outside next-ev" data-next-day="${c.day}">
+              <div class="cal-daynum">${c.day===1 ? MONTH_LABELS[nm].slice(0,3)+' 1' : c.day}</div>
+              ${nshown.map(e=>{
+                if(e.type==='payday') return `<div class="cal-chip payday">💰 ${escapeHtml(e.label)}</div>`;
+                return `<div class="cal-chip" style="background:${e.color}; color:#33303A;">${e.type==='sub'?'🔁':'🧾'} ${escapeHtml(e.label)}</div>`;
+              }).join('')}
+              ${nextra>0 ? `<div class="cal-more">+${nextra} more</div>` : ''}
+            </div>`;
+        }
+      }
       return `<div class="cal-cell outside"><div class="cal-daynum">${c.day}</div></div>`;
     }
     const evs = eventsOnDate(y,m,c.day);
@@ -2903,6 +2954,12 @@ function renderCalendar(){
   document.getElementById('calNext').addEventListener('click', ()=>{ p.calendarOffset = (p.calendarOffset||0) + 1; saveState(false); render(); });
   document.getElementById('calToday').addEventListener('click', ()=>{ p.calendarOffset = 0; saveState(false); render(); });
 
+  grid.querySelectorAll('.cal-cell[data-next-day]').forEach(cell=>{
+    cell.addEventListener('click', ()=>{
+      const d = parseInt(cell.getAttribute('data-next-day'),10);
+      openDayModal(m===11 ? y+1 : y, (m+1)%12, d);
+    });
+  });
   grid.querySelectorAll('.cal-cell[data-day]').forEach(cell=>{
     cell.addEventListener('click', ()=>{
       const d = parseInt(cell.getAttribute('data-day'),10);
@@ -3106,8 +3163,15 @@ function wireColorPicker(idPrefix, onChange){
   });
 }
 
+function emojiGroupNames(){ return ['All', ...Object.keys(CATEGORY_EMOJI_GROUPS)]; }
+function emojiListFor(group){
+  if(group === 'All'){
+    return [...new Set(Object.values(CATEGORY_EMOJI_GROUPS).flat())];
+  }
+  return CATEGORY_EMOJI_GROUPS[group] || [];
+}
 function buildEmojiPickerHtml(pickerId, selectedEmoji){
-  const groupNames = Object.keys(CATEGORY_EMOJI_GROUPS);
+  const groupNames = emojiGroupNames();
   return `
     <div class="icon-chooser-btn" id="${pickerId}-toggle" type="button">
       <span class="box" id="${pickerId}-preview">${selectedEmoji}</span>
@@ -3125,10 +3189,10 @@ function buildEmojiPickerHtml(pickerId, selectedEmoji){
   `;
 }
 function wireEmojiPicker(pickerId, onSelect){
-  const groupNames = Object.keys(CATEGORY_EMOJI_GROUPS);
+  const groupNames = emojiGroupNames();
   let currentGroup = groupNames[0];
   function renderGrid(){
-    document.getElementById(pickerId+'-grid').innerHTML = CATEGORY_EMOJI_GROUPS[currentGroup].map(em=>
+    document.getElementById(pickerId+'-grid').innerHTML = emojiListFor(currentGroup).map(em=>
       `<div class="emoji-opt" data-em="${em}">${em}</div>`
     ).join('');
     document.querySelectorAll('#'+pickerId+'-grid .emoji-opt').forEach(opt=>{
@@ -3557,7 +3621,8 @@ function billSavingsProgress(bill){
   const saved = (bill.contributions||[]).reduce((s,c)=>s+(Number(c.amount)||0),0);
   const target = Number(bill.amount)||0;
   const remaining = Math.max(0, target - saved);
-  const daysLeft = bill.dueDate ? daysUntilDate(bill.dueDate) : null;
+  const cycleDue = billCycleDue(bill);
+  const daysLeft = cycleDue ? daysUntilDate(cycleDue) : null;
   const freq = bill.savingsFrequency || 'weekly';
   const unit = savingsFreqUnitDays(freq);
   const periodsLeft = daysLeft===null ? 1 : Math.max(1, Math.ceil(Math.max(daysLeft,0)/unit));
@@ -3583,12 +3648,15 @@ function renderBillsSection(){
       const prog = billSavingsProgress(b);
       const pct = prog.target>0 ? Math.min(100, (prog.saved/prog.target)*100) : 0;
       let suggestText;
-      if(prog.remaining <= 0){
+      if(b.paid){
+        const rec = b.recurring || 'none';
+        suggestText = rec==='none' ? 'Paid in full ✅' : 'Paid in full ✅ — savings start fresh next '+(rec==='monthly'?'month':rec==='yearly'?'year':'cycle');
+      } else if(prog.remaining <= 0){
         suggestText = 'Fully saved up! 🎉';
       } else if(prog.daysLeft !== null && prog.daysLeft < 0){
         suggestText = `Overdue — ${fmt(prog.remaining)} still needed`;
       } else {
-        suggestText = `Set aside ${fmt(prog.perPeriod)}/${savingsFreqLabel(prog.freq)}${b.dueDate ? ' to be ready by '+fmtDate(b.dueDate) : ''}`;
+        suggestText = `Set aside ${fmt(prog.perPeriod)}/${savingsFreqLabel(prog.freq)}${b.dueDate ? ' to be ready by '+fmtDate(billCycleDue(b)) : ''}`;
       }
       savingsHtml = `
         <div class="savings-block">
@@ -3598,7 +3666,7 @@ function renderBillsSection(){
           </div>
           <div class="savings-suggest">${suggestText}</div>
           <div class="savings-actions">
-            <button class="pill-btn primary" data-add-contribution="${b.id}">+ Add to savings</button>
+            ${b.paid ? '' : `<button class="pill-btn primary" data-add-contribution="${b.id}">+ Add to savings</button>`}
             <button class="pill-btn ghost" data-contribution-history="${b.id}">History</button>
           </div>
           <div id="contribForm-${b.id}"></div>
@@ -3607,7 +3675,7 @@ function renderBillsSection(){
     }
     let urgency = 'none';
     if(!b.paid && b.dueDate){
-      const days = daysUntilDate(b.dueDate);
+      const days = daysUntilDate(billCycleDue(b));
       if(days < 0) urgency = 'overdue';
       else if(days <= 14) urgency = 'soon';
     }
@@ -3619,7 +3687,8 @@ function renderBillsSection(){
           <div class="checkbox ${b.paid?'checked':''}" data-toggle-bill="${b.id}">${b.paid?'✓':''}</div>
           <div class="info" style="flex:1;">
             <div class="name" style="${b.paid?'text-decoration:line-through;opacity:.55;':''}"><span class="color-dot" style="background:${b.color||'#F49C9C'}"></span>${escapeHtml(b.name)}</div>
-            <div class="meta">Due ${b.dueDate ? fmtDate(b.dueDate) : 'Never'}${b.recurring && b.recurring!=='none' ? ' · repeats '+b.recurring : ''}${urgencyText}</div>
+            <div class="meta">${b.paid ? '✅ Paid · next due ' : 'Due '}${b.dueDate ? fmtDate(billCycleDue(b, b.paid && b.recurring && b.recurring!=='none' ? 1 : 0)) : 'Never'}${b.recurring && b.recurring!=='none' ? ' · repeats '+b.recurring : ''}${urgencyText}</div>
+            <div style="margin-top:6px;"><button class="pill-btn ${b.paid?'ghost':'primary'}" data-pay-bill="${b.id}">${b.paid?'↩ Undo paid':'✓ Mark paid'}</button></div>
           </div>
           <div class="right">
             <div class="amt" style="${b.paid?'opacity:.5;':''}">${fmt(b.amount)}</div>
@@ -3639,12 +3708,13 @@ function renderBillsSection(){
     <div class="add-card" id="addBillBtn">+ Add a bill</div>
   `;
   document.getElementById('addBillBtn').addEventListener('click', openAddBillModal);
-  el.querySelectorAll('[data-toggle-bill]').forEach(btn=>{
+  el.querySelectorAll('[data-toggle-bill],[data-pay-bill]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      const id = btn.getAttribute('data-toggle-bill');
+      const id = btn.getAttribute('data-toggle-bill') || btn.getAttribute('data-pay-bill');
       const bill = activeProfile().bills.find(b=>b.id===id);
       bill.paid = !bill.paid;
       bill.paidMonthKey = bill.paid ? currentMonthKey() : null;
+      bill.paidForDue = bill.paid ? billCycleDue(bill) : null;
       saveState(true); render();
     });
   });
